@@ -81,7 +81,7 @@ prisme: true
 profile: none
 inset: 0
 scale: 150%-125%
-calendar: today
+calendar: none
 properties: tags, copy, position, date, modified
 tags: draft
 copy: 1

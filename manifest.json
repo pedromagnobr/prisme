@@ -1,7 +1,7 @@
 {
   "id": "prisme",
   "name": "Prisme",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "minAppVersion": "1.7.2",
   "description": "Integrated elements, like the rays in a prism.",
   "author": "pedromagnobr",
