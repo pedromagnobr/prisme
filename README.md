@@ -71,7 +71,7 @@ Without a marked note, the ribbon button shows the plugin version. When you use 
 ````markdown
 ---
 tags: configure
-copy: true
+copy: 0
 position: 0
 date: 2026-12-25
 modified: 2026-12-25T11:36:00
@@ -81,7 +81,7 @@ prisme: true
 profile: none
 inset: 0
 scale: 150%-125%
-date: false
+calendar: today
 properties: tags, copy, position, date, modified
 tags: draft
 copy: 1
@@ -123,7 +123,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `profile`: copies the configuration of [another Prisme element](#prisme-element-profile). The default is `none`.
 - `inset`: `0` to `3`, or a pair such as `0-3`. Moves the buttons closer to the icon. On desktop, `0` and `1` give the same position. The default is `0`.
 - `scale`: `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `150%-125%`. Sets the size of the icon. The default is `150%-125%`.
-- `date`: `true` or `false`. With `true`, shows above the icon the date in the `date` property of the note, as in [Welcome](README-welcome.md#date). Without the field, it is `false`.
+- `calendar`: the date shown above the icon, as in [Welcome](README-welcome.md#calendar). Use `today` for the current day or the name of a date property of the note, such as `date` or `modified`. With `none`, empty or without the field, nothing appears.
 - `properties`: the list of what every new note receives: `tags`, `copy`, `position`, `date` and `modified`, separated by commas, or `none`. Without the field, nothing is added. See [Properties in new notes](#properties-in-new-notes).
 - `tags`: the tag, without spaces, used in new notes when `tags` is in `properties`, such as `project` or `project/idea`. With `none`, empty or without the field, no tag is added.
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
@@ -132,7 +132,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
 - `run`: what the Prisme button and the **Prisme: Run** command do. The default is `configure`. See [`run` field](#run-field).
 
-`inset`, `scale` and `date` work as in [Welcome](README-welcome.md).
+`inset`, `scale` and `calendar` work as in [Welcome](README-welcome.md).
 
 If the note has more than one Prisme element, each field uses the first element that has it.
 
@@ -194,7 +194,7 @@ With `date` in `properties`, each note created in Obsidian receives the `date` p
 
 - A daily note created for another day, such as yesterday or tomorrow, receives the date of its own day. It is recognized by the folder and format set in the core plugin Daily notes, which must be enabled.
 
-To show the date in the note, use the `date` field of the Prisme element or of [Welcome](README-welcome.md#date).
+To show the date in the note, use `calendar: date` in the Prisme element or in [Welcome](README-welcome.md#calendar).
 
 #### Modified
 

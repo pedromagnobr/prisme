@@ -13,7 +13,7 @@ text: **Welcome**
 short-text: none
 inset: 0
 scale: 150%-125%
-date: false
+calendar: today
 arrows: true
 right-png: none
 left-png: none
@@ -58,13 +58,13 @@ arrows: true
 
 ## Date of the note
 
-Shows above the icon the `date` property of this note, such as `Dec 23 · Wednesday`. Without the property, nothing appears.
+Shows above the icon the day of the `date` property of this note, such as `Dec 23 · Wednesday`. Replace it with `today`, `modified` or the name of another date property. Without the property, nothing appears.
 
 ```welcome
 profile: none
 text: **Welcome**
 icon: sun
-date: true
+calendar: date
 ```
 
 ## Mini search
