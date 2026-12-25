@@ -8,7 +8,7 @@ Turn a daily note, an index or a dashboard into the starting point of your vault
 
 - **Search inside the note.** Find excerpts and filter the results by headings, tags, links and attachments. Open or edit the excerpt right in the result, and embed searches of other notes.
 - **Create an entrance to your vault.** Build a Welcome with text, an icon, images and navigation arrows. Use a shorter text when space is tight.
-- **Reach your favorite destinations.** Gather your home page, notes and URLs in buttons and shortcuts. Mark a note with the `prisme` checkbox to make it the destination of the **Prisme: Run** command.
+- **Reach your favorite destinations.** Gather your home page, notes and URLs in buttons and shortcuts. Mark a note with the `prisme` checkbox to make it the destination of the **Prisme: Action** command.
 - **Copy sections precisely.** Copy the content, only the heading, the complete section or the section with its subsections. You can also paste the copy as plain text.
 - **Know when each note was created and changed.** Give new notes a tag, the creation date and other properties, and let Prisme update the date and time of the last change.
 - **Choose where to start writing.** Set the line where the cursor should be when you open a note, such as the start, the end or a specific section.
@@ -56,7 +56,7 @@ home: [[My home page]]
 
 Other useful commands:
 
-- **Prisme: Run** opens the note marked with the `prisme` checkbox property, or the destination of the [`run`](#run-field) field. Without a marked note, it creates and opens the [Prisme note](#prisme-note).
+- **Prisme: Action** opens the note marked with the `prisme` checkbox property, or the destination of the [`action`](#action-field) field. Without a marked note, it creates and opens the [Prisme note](#prisme-note).
 - **Prisme: Show or hide copiers** cycles through the three options of the [copiers](#copiers): showing, always visible or hiding.
 - **Prisme: Position at start of note** switches where the cursor goes when you open a note. Both commands save the choice in the [Prisme note](#prisme-note).
 - **Prisme: Open global URL** (`Alt+F2`) opens the link in the [`global-url`](#global-url-home-and-favorite-fields) field of the Prisme element of the marked note. Without that field, it opens the first link of the note. Without a marked note, or without links in it, it opens [pedromx.com](https://pedromx.com).
@@ -66,7 +66,7 @@ Other useful commands:
 
 ### Prisme note
 
-Without a marked note, the ribbon button shows the plugin version. When you use the button or the **Prisme: Run** command, the note `Prisme` is created in the vault root, with the `prisme` checkbox already checked, the other [Prisme properties](#property-icons) and the Prisme element:
+Without a marked note, the ribbon button shows the plugin version. When you use the button or the **Prisme: Action** command, the note `Prisme` is created in the vault root, with the `prisme` checkbox already checked, the other [Prisme properties](#property-icons) and the Prisme element:
 
 ````markdown
 ---
@@ -81,7 +81,7 @@ prisme: true
 profile: none
 inset: 0
 scale: 150%-125%
-calendar: today
+calendar: none
 properties: tags, copy, position, date, modified
 tags: draft
 copy: 1
@@ -90,7 +90,7 @@ menu: true
 home: [Prisme](https://github.com/pedromagnobr/prisme)
 favorite: [Pedro Azevedo](https://pedromx.com)
 global-url: https://community.obsidian.md/plugins/prisme
-run: configure
+action: configure
 ```
 ````
 
@@ -130,7 +130,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
-- `run`: what the Prisme button and the **Prisme: Run** command do. The default is `configure`. See [`run` field](#run-field).
+- `action`: what the Prisme button and the **Prisme: Action** command do. The default is `configure`. See [`action` field](#action-field).
 
 `inset`, `scale` and `calendar` work as in [Welcome](README-welcome.md).
 
@@ -220,16 +220,18 @@ The shortcuts use the Prisme element of the marked note. If it is missing `home`
 
 With `none` or empty, the field is ignored. The `global-url` field only accepts an external link with a protocol, such as `https://`.
 
-### `run` field
+### `action` field
 
-Sets what happens when you click the Prisme button in the ribbon, use the **Prisme: Run** command or open the `obsidian://prisme` link, when there is a marked note:
+Sets what happens when you click the Prisme button in the ribbon, use the **Prisme: Action** command or open the `obsidian://prisme` link, when there is a marked note:
 
-| `run` | What it does |
+| `action` | What it does |
 | --- | --- |
 | `configure`, empty or without the field | Opens the Prisme note |
 | `none` | Nothing |
 | Internal link, such as `[[My note]]` | Opens the note |
 | External link, such as `https://pedromx.com` | Opens the address |
+
+The old name of the field, `run`, is still accepted. If both are in the element, `action` applies.
 
 ### Links to the shortcuts
 
@@ -237,14 +239,14 @@ You can also trigger the shortcuts from outside Obsidian, such as from a website
 
 | Link | What it does |
 | --- | --- |
-| `obsidian://prisme` or `obsidian://prisme?run` | **Prisme: Run** |
+| `obsidian://prisme` or `obsidian://prisme?action` | **Prisme: Action** |
 | `obsidian://prisme?global-url` | **Prisme: Open global URL** |
 | `obsidian://prisme?home` | Opens the home page |
 | `obsidian://prisme?favorite` | Opens the favorite |
 | `obsidian://prisme?note1` to `obsidian://prisme?note6` | Opens the note in the fields `n1` to `n6` |
 | `obsidian://prisme?url1` to `obsidian://prisme?url6` | Opens the URL in the fields `u1` to `u6` |
 
-To choose the vault, add `vault` with its name: `obsidian://prisme?vault=My%20vault` or `obsidian://prisme?vault=My%20vault&note1`. Replace the spaces in the name with `%20`. Prisme must be enabled in that vault.
+To choose the vault, add `vault` with its name: `obsidian://prisme?vault=My%20vault` or `obsidian://prisme?vault=My%20vault&note1`. Replace the spaces in the name with `%20`. Prisme must be enabled in that vault. The old link `?run` still works.
 
 ### Ribbon buttons
 
