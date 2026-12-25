@@ -3252,7 +3252,7 @@ const module = { exports: {} }; const exports = module.exports;
 const { Plugin, MarkdownView, MarkdownRenderChild, MarkdownRenderer, Component, Notice, getIcon } = require('obsidian');
 
 const LANGUAGE = 'welcome';
-const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-text: none\ninset: 0\nscale: 150%-125%\ndate: false\narrows: true\nright-png: none\nleft-png: none\n```\n';
+const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-text: none\ninset: 0\nscale: 150%-125%\ncalendar: today\narrows: true\nright-png: none\nleft-png: none\n```\n';
 const NATIVE_ICONS = {
   reading: ['book-open'], editing: ['pencil'], note: ['file-text'], vault: ['vault'], clock: ['clock'],
   ...Object.fromEntries(Object.entries(SearchPlugin.nativeTools.icons).filter(([name]) => !/^[nu][1-6]$/.test(name))),
@@ -3265,13 +3265,17 @@ const DRAWINGS = {
   moon: [['path', { d: 'M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z' }]]
 };
 
-const WELCOME_FIELDS = ['profile', 'text', 'icon', 'left-png', 'right-png', 'inset', 'arrows', 'date', 'scale', 'short-text'];
-function fields(source) { return ProfileSettings.fields(source, WELCOME_FIELDS); }
+const CALENDAR_FIELD = 'calendar';
+const OLD_CALENDAR_FIELD = 'date';
+const CALENDAR_TODAY = 'today';
+const CALENDAR_CHECK = 60000;
+const WELCOME_FIELDS = ['profile', 'text', 'icon', 'left-png', 'right-png', 'inset', 'arrows', CALENDAR_FIELD, 'scale', 'short-text'];
+function fields(source) { return ProfileSettings.fields(source, [...WELCOME_FIELDS, OLD_CALENDAR_FIELD], WELCOME_FIELDS); }
 const profileValue = ProfileSettings.value;
 const DATE_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DATE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-function noteDate(properties) {
-  const key = Object.keys(properties || {}).find(key => key.toLowerCase() === 'date');
+function noteDate(properties, name = 'date') {
+  const key = Object.keys(properties || {}).find(key => key.normalize('NFC').toLowerCase() === name);
   const match = key && /^(\d{4})-(\d{2})-(\d{2})(?=$|[T ])/.exec(String(properties[key] ?? '').trim());
   if (!match) return null;
   const [year, month, day] = match.slice(1).map(Number);
@@ -3289,8 +3293,9 @@ function options(source, configPath = '') {
   if (tightInset < inset) throw Error('The second inset must be equal to or greater than the first.');
   const arrows = (raw.arrows ?? 'true').toLowerCase();
   if (arrows !== 'true' && arrows !== 'false') throw Error('Use true or false.');
-  const date = (raw.date ?? 'false').toLowerCase();
-  if (date !== 'true' && date !== 'false') throw Error('Use date: true or date: false.');
+  const oldDate = (raw[OLD_CALENDAR_FIELD] ?? 'false').toLowerCase();
+  if (oldDate !== 'true' && oldDate !== 'false') throw Error('Use ' + CALENDAR_FIELD + ': today, the name of a date property, such as date or modified, or none.');
+  const calendar = (raw[CALENDAR_FIELD] ?? (oldDate === 'true' ? 'date' : 'none')).normalize('NFC').toLowerCase();
   const phrase = raw.text && raw.text.toLocaleLowerCase('en') !== 'none' ? raw.text : '';
   const welcomeText = SearchPlugin.nativeTools.welcomePhrase(phrase);
   const plainText = text => text.replace(/\[([^\]]+)\]\([^)]*\)|\[\[([^\]]+)\]\]/g, (_, label, wiki) => label ?? wiki.split('|').at(-1)).replace(/([*_~`]+)(.*?)\1/g, '$2');
@@ -3306,7 +3311,7 @@ function options(source, configPath = '') {
   const scale = Number(scales[1]);
   const tightScale = Number(scales[2] ?? scales[1]);
   if (tightScale > scale) throw Error('The second scale must be equal to or less than the first.');
-  return { source, configPath, profile: profileValue(raw.profile), phrase, shortPhrase, shortSearch, scale, tightScale, left: raw['left-png'] || '', right: raw['right-png'] || '', icon, arrows: arrows === 'true', date: date === 'true', inset, tightInset };
+  return { source, configPath, profile: profileValue(raw.profile), phrase, shortPhrase, shortSearch, scale, tightScale, left: raw['left-png'] || '', right: raw['right-png'] || '', icon, arrows: arrows === 'true', date: calendar === 'none' ? '' : calendar, inset, tightInset };
 }
 
 function imageTarget(value) {
@@ -3510,8 +3515,12 @@ class Welcome extends MarkdownRenderChild {
     this.refresh();
   }
   syncDate() {
-    const file = this.effectiveOptions?.date && this.plugin.app.vault.getAbstractFileByPath(this.sourcePath);
-    const parts = file ? noteDate(this.plugin.app.metadataCache.getFileCache(file)?.frontmatter) : null;
+    const name = this.effectiveOptions?.date, now = new Date();
+    window.clearTimeout(this.dayTimer);
+    if (name === CALENDAR_TODAY && !this.disposed) this.dayTimer = window.setTimeout(() => this.syncDate(), Math.min(CALENDAR_CHECK, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 50));
+    const file = name && name !== CALENDAR_TODAY && this.plugin.app.vault.getAbstractFileByPath(this.sourcePath);
+    const properties = name === CALENDAR_TODAY ? { [CALENDAR_TODAY]: localDay(now) } : file && this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
+    const parts = name ? noteDate(properties, name) : null;
     if (this.date.textContent !== (parts || []).join('')) {
       this.date.empty();
       for (const text of parts || []) this.date.createSpan({ text });
@@ -3728,7 +3737,7 @@ class Welcome extends MarkdownRenderChild {
       else slot.style.removeProperty('height');
     }
   }
-  onunload() { this.disposed = true; this.request = null; this.plugin.elements.delete(this); this.date?.remove(); this.root?.remove(); }
+  onunload() { this.disposed = true; this.request = null; window.clearTimeout(this.dayTimer); this.plugin.elements.delete(this); this.date?.remove(); this.root?.remove(); }
 }
 class PrismeElement extends Welcome {
   onload() {
@@ -3865,6 +3874,7 @@ module.exports = class WelcomeBlocks extends Plugin {
 
 module.exports.nativeOptions = options;
 module.exports.noteDate = noteDate;
+module.exports.calendarFields = [CALENDAR_FIELD, OLD_CALENDAR_FIELD];
 return module.exports;
 })();
 const CopySectionEngine = (() => {
@@ -3923,7 +3933,8 @@ const PRISME_ACCESS_COMMAND = 'Open global URL';
 const PRISME_ACCESS_ICON = 'square-arrow-out-up-left';
 const PRISME_LANGUAGE = 'prisme';
 const PRISME_FIELDS = ['home', 'favorite', 'global-url'];
-const PRISME_LAYOUT_FIELDS = ['inset', 'scale', 'date'];
+const [PRISME_CALENDAR_FIELD, PRISME_OLD_CALENDAR_FIELD] = WelcomePlugin.calendarFields;
+const PRISME_LAYOUT_FIELDS = ['inset', 'scale', PRISME_CALENDAR_FIELD];
 const PRISME_COPY_FIELD = 'copy';
 const PRISME_POSITION_FIELD = 'position';
 const PRISME_DATE_FIELD = 'date';
@@ -3942,7 +3953,7 @@ const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes(), date.getSeconds()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncopy: true\nposition: 0\ndate: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 150%-125%\ndate: false\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\nrun: configure\n```\n';
+const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncopy: 0\nposition: 0\ndate: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 150%-125%\n' + PRISME_CALENDAR_FIELD + ': today\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\nrun: configure\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
@@ -3985,7 +3996,7 @@ const POSITION_TITLES = new Set([...Object.values(POSITION_STATES).map(state => 
   ...['0', '9', ...[1, 2, 3, 4, 5, 6].flatMap(level => [String(level), level + '0'])].flatMap(code => POSITION_DECIMALS.map(decimal => code + decimal)),
   ...[1, 2, 3, 4, 5, 6].flatMap(level => [level + '00', level + '000'])
 ].map(positionLabel)]);
-function prismeFields(source) { return ProfileSettings.fields(source, PRISME_BLOCK_FIELDS); }
+function prismeFields(source) { return ProfileSettings.fields(source, [...PRISME_BLOCK_FIELDS, PRISME_OLD_CALENDAR_FIELD], PRISME_BLOCK_FIELDS); }
 function notePropertyNames(value) {
   const names = (value || '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean);
   if (!names.length || names.length === 1 && names[0] === 'none') return [];
@@ -4016,7 +4027,7 @@ function prismeOptions(source, configPath = '') {
   notePropertyNames(fields[PRISME_PROPERTIES_FIELD]);
   const menu = (fields[PRISME_MENU_FIELD] ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(menu)) throw Error('Use menu: true or menu: false.');
-  const layout = Object.fromEntries(PRISME_LAYOUT_FIELDS.filter(field => field in fields).map(field => [field, fields[field]]));
+  const layout = Object.fromEntries([...PRISME_LAYOUT_FIELDS, PRISME_OLD_CALENDAR_FIELD].filter(field => field in fields).map(field => [field, fields[field]]));
   WelcomePlugin.nativeOptions(Object.entries(layout).map(([field, value]) => field + ': ' + value).join('\n'));
   return { source, configPath, profile: ProfileSettings.value(fields.profile), layout, menu: menu === 'true' };
 }
