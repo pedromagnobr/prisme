@@ -511,7 +511,7 @@ function displayedHeading(markdown) {
   return normalize(plainText(markdown.replace(/\[\[([^\]]+)\]\]/g, (_, value) => value.includes('|') ? value.slice(value.indexOf('|') + 1) : value))).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 }
 function navigationTarget(source, field) {
-  let target = (['global-url', 'run'].includes(field) ? ProfileSettings.fields(source, [field]) : configFields(source))[field] || (field === 'favorite' ? DEFAULT_FAVORITE : '');
+  let target = (['global-url', 'action'].includes(field) ? ProfileSettings.fields(source, [field]) : configFields(source))[field] || (field === 'favorite' ? DEFAULT_FAVORITE : '');
   const missingMessage = /^[nu][1-6]$/.test(field) ? 'Set the field ' + field + '.' : field === 'favorite' ? 'Favorite not set' : 'Home not set';
   if (!target) throw new Error(missingMessage);
   const wiki = target.match(/^\[\[([^]+)\]\]$/);
@@ -530,8 +530,8 @@ function navigationTarget(source, field) {
 }
 function opensPrismeNote(value) { return !value || value.toLocaleLowerCase('en') === 'configure'; }
 function validateAccess(fields) {
-  for (const field of ['global-url', 'run']) {
-    if (!ProfileSettings.alternativeText(fields[field]) || field === 'run' && opensPrismeNote(fields[field])) continue;
+  for (const field of ['global-url', 'action']) {
+    if (!ProfileSettings.alternativeText(fields[field]) || field === 'action' && opensPrismeNote(fields[field])) continue;
     navigationTarget(field + ': ' + fields[field], field);
   }
 }
@@ -645,7 +645,7 @@ async function openAction(app, action, source, sourcePath, external = target => 
   }
   if (action === 'prisme') {
     if (!app.commands.executeCommandById('prisme-beta:run') &&
-        !app.commands.executeCommandById('prisme:run')) throw new Error('The command Prisme: Run is not available.');
+        !app.commands.executeCommandById('prisme:run')) throw new Error('The command Prisme: Action is not available.');
     return;
   }
   if (action === 'back' || action === 'forward') {
@@ -659,7 +659,7 @@ async function openAction(app, action, source, sourcePath, external = target => 
         !app.commands.executeCommandById('prisme:open-global-url')) throw new Error('The command Prisme: Open global URL is not available.');
     return;
   }
-  if (['home', 'favorite', 'global-url', 'run'].includes(action) || /^[nu][1-6]$/.test(action)) {
+  if (['home', 'favorite', 'global-url', 'action'].includes(action) || /^[nu][1-6]$/.test(action)) {
     const home = navigationTarget(source, action);
     if (action === 'favorite' && /^command:/i.test(home.target)) {
       if (!app.commands.executeCommandById(home.target.slice('command:'.length).trim())) throw new Error('Favorite command not found.');
@@ -3928,11 +3928,13 @@ return pe;
 })();
 const { Component: ElementComponent, MarkdownRenderChild: ElementRenderChild, MarkdownView: ElementMarkdownView, Notice: ElementNotice, setIcon: elementIcon, setTooltip: elementTooltip, MarkdownRenderer: ElementRenderer } = require('obsidian');
 const ELEMENT_COPY_SETTINGS = Object.freeze({ displayAlways: false, displayOnHover: true, displayTitle: true, displayH1: true, displayH2: true, displayH3: true, displayH4: true, displayH5: true, displayH6: true, displayInLivePreview: true, displayInSourceMode: true, displayInReadingMode: true, excludeSubsections: true, includeSectionHeading: false, stripComments: true, stripLinks: false, stripMetadata: false, stripModifiedEmpty: false, stripTagLines: false });
-const PRISME_OPEN_COMMAND = 'Run';
+const PRISME_OPEN_COMMAND = 'Action';
 const PRISME_ACCESS_COMMAND = 'Open global URL';
 const PRISME_ACCESS_ICON = 'square-arrow-out-up-left';
 const PRISME_LANGUAGE = 'prisme';
 const PRISME_FIELDS = ['home', 'favorite', 'global-url'];
+const PRISME_OLD_FIELDS = { action: 'run' };
+const PRISME_RENAMED_FIELDS = ['global-url', 'action'];
 const [PRISME_CALENDAR_FIELD, PRISME_OLD_CALENDAR_FIELD] = WelcomePlugin.calendarFields;
 const PRISME_LAYOUT_FIELDS = ['inset', 'scale', PRISME_CALENDAR_FIELD];
 const PRISME_COPY_FIELD = 'copy';
@@ -3948,12 +3950,12 @@ const PRISME_DATE_DELAY = 600;
 const PRISME_DATE_TEMPLATE_WAIT = 300000;
 const PRISME_MODIFIED_DELAY = 3000;
 const PRISME_MOMENT_VALUE = /^(?:null|~|\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)$/i;
-const PRISME_BLOCK_FIELDS = ['profile', ...PRISME_LAYOUT_FIELDS, PRISME_PROPERTIES_FIELD, PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_MENU_FIELD, ...PRISME_FIELDS, 'run'];
+const PRISME_BLOCK_FIELDS = ['profile', ...PRISME_LAYOUT_FIELDS, PRISME_PROPERTIES_FIELD, PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_MENU_FIELD, ...PRISME_FIELDS, 'action'];
 const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes(), date.getSeconds()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncopy: 0\nposition: 0\ndate: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 150%-125%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\nrun: configure\n```\n';
+const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncopy: 0\nposition: 0\ndate: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 150%-125%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
@@ -3996,7 +3998,7 @@ const POSITION_TITLES = new Set([...Object.values(POSITION_STATES).map(state => 
   ...['0', '9', ...[1, 2, 3, 4, 5, 6].flatMap(level => [String(level), level + '0'])].flatMap(code => POSITION_DECIMALS.map(decimal => code + decimal)),
   ...[1, 2, 3, 4, 5, 6].flatMap(level => [level + '00', level + '000'])
 ].map(positionLabel)]);
-function prismeFields(source) { return ProfileSettings.fields(source, [...PRISME_BLOCK_FIELDS, PRISME_OLD_CALENDAR_FIELD], PRISME_BLOCK_FIELDS); }
+function prismeFields(source) { return ProfileSettings.fields(source, [...PRISME_BLOCK_FIELDS, PRISME_OLD_CALENDAR_FIELD, ...Object.values(PRISME_OLD_FIELDS)], PRISME_BLOCK_FIELDS); }
 function notePropertyNames(value) {
   const names = (value || '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean);
   if (!names.length || names.length === 1 && names[0] === 'none') return [];
@@ -4019,7 +4021,7 @@ function stampModified(text, value) {
 }
 function prismeOptions(source, configPath = '') {
   const fields = prismeFields(source);
-  SearchPlugin.nativeTools.validateAccess(fields);
+  SearchPlugin.nativeTools.validateAccess(Object.fromEntries(PRISME_RENAMED_FIELDS.map(field => [field, fields[field] ?? fields[PRISME_OLD_FIELDS[field]]])));
   if (fields[PRISME_COPY_FIELD] && !PRISME_CONTROLS[PRISME_COPY_FIELD].pattern.test(fields[PRISME_COPY_FIELD])) throw Error('Use copy: 0 to hide, 1 or 10 to show and 2 or 20 to keep the copiers visible.');
   if (fields[PRISME_POSITION_FIELD] && !PRISME_CONTROLS[PRISME_POSITION_FIELD].pattern.test(fields[PRISME_POSITION_FIELD])) throw Error('Use in position one of the numbers in the README, such as 0, 9, 1, 10 or 999.');
   const tag = ProfileSettings.alternativeText(fields[PRISME_TAG_FIELD]);
@@ -5108,9 +5110,10 @@ module.exports = class Prisme extends Plugin {
     const blocks = await this.prismeBlocks(source, page.path, read);
     if (['home', 'favorite'].includes(field)) blocks.push(...ProfileSettings.blocks(source, 'native-search').map(block => ({ source: block.source, path: page.path })));
     for (const block of blocks) {
-      const line = prismeLine(block.source, field);
-      const value = line && prismeValue(line, field);
-      if (field === 'run' ? value : ProfileSettings.alternativeText(value)) return { line, value, path: block.path };
+      const name = prismeLine(block.source, field) || !PRISME_OLD_FIELDS[field] ? field : PRISME_OLD_FIELDS[field];
+      const line = prismeLine(block.source, name);
+      const value = line && prismeValue(line, name);
+      if (field === 'action' ? value : ProfileSettings.alternativeText(value)) return { line: field + ': ' + value, value, path: block.path };
     }
     return null;
   }
@@ -5160,9 +5163,9 @@ module.exports = class Prisme extends Plugin {
     const { workspace } = this.app;
     let file = this.refreshPrismePage();
     if (file) {
-      const field = await this.prismeField(file, 'run');
+      const field = await this.prismeField(file, 'action');
       if (field && !ProfileSettings.alternativeText(field.value)) return;
-      if (field && !SearchPlugin.nativeTools.opensPrismeNote(field.value)) return SearchPlugin.nativeTools.openAction(this.app, 'run', field.line, field.path);
+      if (field && !SearchPlugin.nativeTools.opensPrismeNote(field.value)) return SearchPlugin.nativeTools.openAction(this.app, 'action', field.line, field.path);
     } else {
       this.prismePageCreation ||= this.preparePrismePage().finally(() => { this.prismePageCreation = null; });
       ({ file } = await this.prismePageCreation);
