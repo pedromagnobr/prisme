@@ -1,0 +1,15 @@
+node_modules/
+.obsidian/
+.vscode/
+.idea/
+coverage/
+.cache/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.bak
+.env
+.env.*
+!.env.example

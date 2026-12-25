@@ -1,0 +1,35 @@
+Prisme — pedromagnobr — https://pedromx.com
+
+Transparent Clock
+Adaptation of the Clock component and CSS from Obsidian Widgets, by Rafael Veiga.
+Source: https://github.com/rafaelveiga/obsidian-widgets
+License: GPL-3.0. See LICENSE.
+Modifications as of 2026-12-25: isolated clock, local time zone,
+accent dividers and updated lifecycle.
+The complete source of this adaptation is in the main.js file, uncompiled.
+
+Copier: engine derived from Copy Section, by skztr, with adaptations by pedromagnobr.
+Source: https://github.com/skztr/obsidian-plugin-section-copy
+
+Native search and Welcome: pedromagnobr, 2026.
+MIT License
+
+Copyright (c) 2026 pedromagnobr
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,10 @@
+{
+  "name": "prisme",
+  "description": "Integrated elements, like the rays in a prism.",
+  "author": "pedromagnobr",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
