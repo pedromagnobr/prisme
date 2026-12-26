@@ -58,13 +58,13 @@ arrows: true
 
 ## Date of the note
 
-Shows above the icon the day of the `date` property of this note, such as `Dec 23 · Wednesday`. Replace it with `today`, `modified` or the name of another date property. Without the property, nothing appears.
+Shows above the icon the day of the `created` property of this note, such as `Dec 23 · Wednesday`. Replace it with `today`, `modified` or the name of another date property. Without the property, nothing appears.
 
 ```welcome
 profile: none
 text: **Welcome**
 icon: sun
-calendar: date
+calendar: created
 ```
 
 ## Mini search

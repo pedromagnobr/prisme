@@ -44,7 +44,7 @@ The block renders in reading view, in Live Preview with the cursor outside it an
 | `inset` | `0` to `3`, or a pair such as `0-3`: moves the images closer to the icon | `0` |
 | `scale` | `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `150%-125%`: size of the icon and the images | `150%-125%` |
 | `arrows` | `true` or `false`: arrows to the previous and next note | `true` |
-| `calendar` | `today`, the name of a date property of the note, such as `date` or `modified`, or `none`: [date shown](#calendar) above the icon | No date |
+| `calendar` | `today`, the name of a date property of the note, such as `created` or `modified`, or `none`: [date shown](#calendar) above the icon | No date |
 
 Fields cannot be repeated. `inset`, `scale` and `arrows` do not accept an empty value: to use the default, remove the line. To include a colon, just write it as usual after `text:`.
 
@@ -113,7 +113,7 @@ With `arrows: true` and a phrase set, the arrows **Previous note** and **Next no
 The `calendar` field sets the date that appears above the icon:
 
 - `today`: the current day, which changes by itself at midnight. The note does not need any property.
-- `date`, `modified` or the name of any other date property: the day in that property of the note where the element is.
+- `created`, `modified` or the name of any other date property: the day in that property of the note where the element is. `created` and the old name `date` are equivalent: if the note has only one of them, that one applies.
 - `none`: nothing appears.
 
 The date appears like this:
@@ -124,9 +124,9 @@ Dec 23 · Wednesday
 
 The text appears in bold. The dot that separates the date from the weekday stays in the center, aligned with the icon. The size follows `scale`, including the second value of the pair. The distance between the date and the icon is the same as between the icon and the mini search. The property can be of the date or date and time type, and only the day appears. Without the property, or with a value that is not a date, nothing appears. With a profile, the `calendar` field comes from the model, but the property read is always that of the note where the element is.
 
-The old `date` field is still accepted: `date: true` is the same as `calendar: date`, and `date: false`, as `calendar: none`. If both are in the element, `calendar` applies.
+The old `date` field is still accepted: `date: true` is the same as `calendar: created`, and `date: false`, as `calendar: none`. If both are in the element, `calendar` applies.
 
-To have new notes come with `date` or `modified`, see [Properties in new notes](README.md#properties-in-new-notes).
+To have new notes come with `created` or `modified`, see [Properties in new notes](README.md#properties-in-new-notes).
 
 ## Images
 
