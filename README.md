@@ -86,6 +86,7 @@ properties: tags, copy, position, created, modified
 tags: draft
 copy: 1
 position: 0
+paste: true
 menu: true
 home: [Prisme](https://github.com/pedromagnobr/prisme)
 favorite: [Pedro Azevedo](https://pedromx.com)
@@ -128,6 +129,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `tags`: the tag, without spaces, used in new notes when `tags` is in `properties`, such as `project` or `project/idea`. With `none`, empty or without the field, no tag is added.
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
+- `paste`: `true` or `false`. With `true`, it turns on [corrective paste](#corrective-paste). The created Prisme note already comes with `true`. Without the field, corrective paste is off.
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
 - `action`: what the Prisme button and the **Prisme: Action** command do. The default is `configure`. See [`action` field](#action-field).
@@ -314,6 +316,14 @@ The Prisme properties have their own icons, and valid values appear in the accen
 | `position` | Changes with the value: up arrow for the start, down arrow for the end (with a bar for `9`, without a bar for `8` and only the tip for `7`), `H1` to `H6` for headings and a prohibition sign for `99`, empty or invalid |
 | `created` and the old `date` | Calendar |
 | `modified` | Square with a pencil |
+
+### Corrective paste
+
+When you paste text with several lines from the keyboard clipboard on a phone, Obsidian can remove line breaks elsewhere in the note, next to properties, elements, tables and horizontal rules. It is a bug in Obsidian itself, which happens even without plugins.
+
+Prisme corrects this paste with `paste: true` in the Prisme element of the [Prisme note](#prisme-note), which already comes that way when it is created. In an older Prisme note, add the field. With `false`, without the field or without a marked note, Obsidian pastes as usual. The option has no button and no property.
+
+It does not act inside tables. If the keyboard is still underlining the word you are typing, add a space before you paste.
 
 ### Positioning
 
