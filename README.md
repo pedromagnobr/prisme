@@ -73,8 +73,8 @@ Without a marked note, the ribbon button shows the plugin version. When you use 
 tags: configure
 copy: 0
 position: 0
-date: 2026-12-25
-modified: 2026-12-25T11:36:00
+created: 2026-12-25
+modified: 2026-12-25T11:36
 prisme: true
 ---
 ```prisme
@@ -82,7 +82,7 @@ profile: none
 inset: 0
 scale: 150%-125%
 calendar: none
-properties: tags, copy, position, date, modified
+properties: tags, copy, position, created, modified
 tags: draft
 copy: 1
 position: 0
@@ -94,7 +94,7 @@ action: configure
 ```
 ````
 
-`date` and `modified` receive the day and time of creation. With these defaults, every new note receives the tag `draft` and the other four properties. To add nothing, use `properties: none`.
+`created` and `modified` receive the day and time of creation. With these defaults, every new note receives the tag `draft` and the other four properties. To add nothing, use `properties: none`.
 
 With a marked note, the button shows only **Prisme**, in the accent color.
 
@@ -123,8 +123,8 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `profile`: copies the configuration of [another Prisme element](#prisme-element-profile). The default is `none`.
 - `inset`: `0` to `3`, or a pair such as `0-3`. Moves the buttons closer to the icon. On desktop, `0` and `1` give the same position. The default is `0`.
 - `scale`: `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `150%-125%`. Sets the size of the icon. The default is `150%-125%`.
-- `calendar`: the date shown above the icon, as in [Welcome](README-welcome.md#calendar). Use `today` for the current day or the name of a date property of the note, such as `date` or `modified`. With `none`, empty or without the field, nothing appears.
-- `properties`: the list of what every new note receives: `tags`, `copy`, `position`, `date` and `modified`, separated by commas, or `none`. Without the field, nothing is added. See [Properties in new notes](#properties-in-new-notes).
+- `calendar`: the date shown above the icon, as in [Welcome](README-welcome.md#calendar). Use `today` for the current day or the name of a date property of the note, such as `created` or `modified`. With `none`, empty or without the field, nothing appears.
+- `properties`: the list of what every new note receives: `tags`, `copy`, `position`, `created` and `modified`, separated by commas, or `none`. Without the field, nothing is added. See [Properties in new notes](#properties-in-new-notes).
 - `tags`: the tag, without spaces, used in new notes when `tags` is in `properties`, such as `project` or `project/idea`. With `none`, empty or without the field, no tag is added.
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
@@ -145,7 +145,7 @@ If the note has more than one Prisme element, each field uses the first element 
 profile: main
 copy: 2
 position: 10
-properties: date, modified
+properties: created, modified
 ```
 ````
 
@@ -170,7 +170,7 @@ The `properties` field of the Prisme element of the marked note lists what each 
 | `tags` | The tag in the `tags` field of the element, if the note has no tag yet. With `none` or empty, not even the property is added |
 | `copy` | According to the `copy` field of the element, in the table below |
 | `position` | The value of the `position` field of the element, except `999`, which is not valid in notes |
-| `date` | The [day of creation](#date) |
+| `created` | The [day of creation](#created) |
 | `modified` | The day and time of creation, [updated on every edit](#modified) |
 
 | `copy` in the element | `copy` property in the new note |
@@ -188,23 +188,25 @@ The `properties` field of the Prisme element of the marked note lists what each 
 
 The tag cannot have spaces or be made only of numbers.
 
-#### Date
+#### Created
 
-With `date` in `properties`, each note created in Obsidian receives the `date` property with the day of creation, such as `2026-12-23`.
+With `created` in `properties`, each note created in Obsidian receives the `created` property with the day of creation, such as `2026-12-23`.
 
 - A daily note created for another day, such as yesterday or tomorrow, receives the date of its own day. It is recognized by the folder and format set in the core plugin Daily notes, which must be enabled.
+- The old name of this property is `date`, which still works. Notes that already have `date` keep it and do not receive `created`. In `properties`, `date` is the same as `created`.
 
-To show the date in the note, use `calendar: date` in the Prisme element or in [Welcome](README-welcome.md#calendar).
+To show the date in the note, use `calendar: created` in the Prisme element or in [Welcome](README-welcome.md#calendar).
 
 #### Modified
 
-The `modified` property holds the day and time of the last change to the note, such as `2026-12-25T11:36:00`, in the time of the device. Prisme updates it a few seconds after you stop editing or when you leave the note. If you close Obsidian right after editing, the time of that last edit may not be saved.
+The `modified` property holds the day and time of the last change to the note, such as `2026-12-25T11:36`, in the time of the device and without the seconds. Prisme updates it the moment you edit, at most once per minute.
 
 - It applies to every note that has the property, including those where you added it by hand, empty or with a date. It does not depend on the Prisme note. To stop updating a note, remove its property.
 - Notes without the property are never changed, and opening a note without changing anything does not alter it either.
 - Changes that arrive through sync or are made outside Obsidian do not count. Neither do the links that Obsidian fixes in closed notes when you rename another note.
 - A value that is not a date, such as text, is kept. Notes in the template folder are not updated.
-- While the cursor is in a property of the note, the update waits until you leave it.
+- While the cursor is in a property of the note, the update waits until you leave it. In the properties, in table cells and in source mode with the cursor in the properties, it takes a few seconds. If you close Obsidian before that, the time of that edit may not be saved.
+- On the phone, the update waits for the keyboard to finish the word you are typing.
 
 ### `global-url`, `home` and `favorite` fields
 
@@ -302,7 +304,7 @@ Paste with `Ctrl+Shift+V` to insert it as plain text. If the Copy Section plugin
 
 ### Property icons
 
-The Prisme properties have their own icons, and valid values appear in the accent color, including a `date` written as text, such as `2026-12-24`:
+The Prisme properties have their own icons, and valid values appear in the accent color, including a `created` written as text, such as `2026-12-24`:
 
 | Property | Icon |
 | --- | --- |
@@ -310,7 +312,7 @@ The Prisme properties have their own icons, and valid values appear in the accen
 | `copy`, checkbox | Pages with `−` when unchecked and with `✓` when checked |
 | `copy`, number | Pages with `×` for `0`, `−` for `1` and `✓` for `2` |
 | `position` | Changes with the value: up arrow for the start, down arrow for the end (with a bar for `9`, without a bar for `8` and only the tip for `7`), `H1` to `H6` for headings and a prohibition sign for `99`, empty or invalid |
-| `date` | Calendar |
+| `created` and the old `date` | Calendar |
 | `modified` | Square with a pencil |
 
 ### Positioning
