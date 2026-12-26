@@ -3946,9 +3946,10 @@ const PRISME_OLD_DATE_FIELD = 'date';
 const PRISME_MODIFIED_FIELD = 'modified';
 const PRISME_TAG_FIELD = 'tags';
 const PRISME_PROPERTIES_FIELD = 'properties';
-const PRISME_NOTE_PROPERTIES = [PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_DATE_FIELD, PRISME_MODIFIED_FIELD];
+const PRISME_NOTE_PROPERTIES = [PRISME_TAG_FIELD, PRISME_DATE_FIELD, PRISME_MODIFIED_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD];
 const PRISME_TAG_VALUE = /^(?!\d+$)[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~[\]\\\s]+$/;
-const PRISME_PASTE_FIELD = 'paste';
+const PRISME_PASTE_FIELD = 'corrective-paste';
+const PRISME_OLD_PASTE_FIELD = 'paste';
 const PRISME_MENU_FIELD = 'menu';
 const PRISME_DATE_DELAY = 600;
 const PRISME_DATE_TEMPLATE_WAIT = 300000;
@@ -3963,7 +3964,7 @@ const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncopy: 0\nposition: 0\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 150%-125%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
+const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 150%-125%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
@@ -4006,7 +4007,7 @@ const POSITION_TITLES = new Set([...Object.values(POSITION_STATES).map(state => 
   ...['0', '9', ...[1, 2, 3, 4, 5, 6].flatMap(level => [String(level), level + '0'])].flatMap(code => POSITION_DECIMALS.map(decimal => code + decimal)),
   ...[1, 2, 3, 4, 5, 6].flatMap(level => [level + '00', level + '000'])
 ].map(positionLabel)]);
-function prismeFields(source) { return ProfileSettings.fields(source, [...PRISME_BLOCK_FIELDS, PRISME_OLD_CALENDAR_FIELD, ...Object.values(PRISME_OLD_FIELDS)], PRISME_BLOCK_FIELDS); }
+function prismeFields(source) { return ProfileSettings.fields(source, [...PRISME_BLOCK_FIELDS, PRISME_OLD_CALENDAR_FIELD, ...Object.values(PRISME_OLD_FIELDS), PRISME_OLD_PASTE_FIELD], PRISME_BLOCK_FIELDS); }
 function notePropertyNames(value) {
   const listed = (value || '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean);
   const names = listed.filter(name => name !== PRISME_OLD_DATE_FIELD || !listed.includes(PRISME_DATE_FIELD)).map(name => name === PRISME_OLD_DATE_FIELD ? PRISME_DATE_FIELD : name);
@@ -4036,7 +4037,7 @@ function prismeOptions(source, configPath = '') {
   const tag = ProfileSettings.alternativeText(fields[PRISME_TAG_FIELD]);
   if (tag && !PRISME_TAG_VALUE.test(tag)) throw Error('Use a valid tag without spaces in tags, such as project or project/idea, or none.');
   notePropertyNames(fields[PRISME_PROPERTIES_FIELD]);
-  if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? 'false').toLowerCase())) throw Error('Use paste: true or paste: false.');
+  if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? fields[PRISME_OLD_PASTE_FIELD] ?? 'false').toLowerCase())) throw Error('Use corrective-paste: true or corrective-paste: false.');
   const menu = (fields[PRISME_MENU_FIELD] ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(menu)) throw Error('Use menu: true or menu: false.');
   const layout = Object.fromEntries([...PRISME_LAYOUT_FIELDS, PRISME_OLD_CALENDAR_FIELD].filter(field => field in fields).map(field => [field, fields[field]]));
@@ -4862,8 +4863,8 @@ module.exports = class Prisme extends Plugin {
       config[field] = pattern.test(value ?? '') ? value : standard;
       if (field === PRISME_POSITION_FIELD) config.positionState = value ? pattern.test(value) ? null : 'invalid' : 'setup';
     }
-    const paste = blocks.map(block => prismeLine(block.source, PRISME_PASTE_FIELD)).find(Boolean);
-    config[PRISME_PASTE_FIELD] = !!paste && (prismeValue(paste, PRISME_PASTE_FIELD) || '').toLowerCase() === 'true';
+    const paste = blocks.flatMap(({ source }) => [PRISME_PASTE_FIELD, PRISME_OLD_PASTE_FIELD].map(field => { const line = prismeLine(source, field); return line && { line, field }; })).find(Boolean);
+    config[PRISME_PASTE_FIELD] = !!paste && (prismeValue(paste.line, paste.field) || '').toLowerCase() === 'true';
     return config;
   }
   async refreshPrismeConfig(clicked = false) {

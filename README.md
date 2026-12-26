@@ -71,10 +71,10 @@ Without a marked note, the ribbon button shows the plugin version. When you use 
 ````markdown
 ---
 tags: configure
-copy: 0
-position: 0
 created: 2026-12-25
 modified: 2026-12-25T11:36
+copy: 0
+position: 0
 prisme: true
 ---
 ```prisme
@@ -82,11 +82,11 @@ profile: none
 inset: 0
 scale: 150%-125%
 calendar: none
-properties: tags, copy, position, created, modified
+properties: tags, created, modified, copy, position
 tags: draft
 copy: 1
 position: 0
-paste: true
+corrective-paste: true
 menu: true
 home: [Prisme](https://github.com/pedromagnobr/prisme)
 favorite: [Pedro Azevedo](https://pedromx.com)
@@ -125,11 +125,11 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `inset`: `0` to `3`, or a pair such as `0-3`. Moves the buttons closer to the icon. On desktop, `0` and `1` give the same position. The default is `0`.
 - `scale`: `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `150%-125%`. Sets the size of the icon. The default is `150%-125%`.
 - `calendar`: the date shown above the icon, as in [Welcome](README-welcome.md#calendar). Use `today` for the current day or the name of a date property of the note, such as `created` or `modified`. With `none`, empty or without the field, nothing appears.
-- `properties`: the list of what every new note receives: `tags`, `copy`, `position`, `created` and `modified`, separated by commas, or `none`. Without the field, nothing is added. See [Properties in new notes](#properties-in-new-notes).
+- `properties`: the list of what every new note receives: `tags`, `created`, `modified`, `copy` and `position`, separated by commas, or `none`. Without the field, nothing is added. See [Properties in new notes](#properties-in-new-notes).
 - `tags`: the tag, without spaces, used in new notes when `tags` is in `properties`, such as `project` or `project/idea`. With `none`, empty or without the field, no tag is added.
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
-- `paste`: `true` or `false`. With `true`, it turns on [corrective paste](#corrective-paste). The created Prisme note already comes with `true`. Without the field, corrective paste is off.
+- `corrective-paste`: `true` or `false`. With `true`, it turns on [corrective paste](#corrective-paste). The created Prisme note already comes with `true`. Without the field, corrective paste is off.
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
 - `action`: what the Prisme button and the **Prisme: Action** command do. The default is `configure`. See [`action` field](#action-field).
@@ -170,10 +170,10 @@ The `properties` field of the Prisme element of the marked note lists what each 
 | Property | Value in the new note |
 | --- | --- |
 | `tags` | The tag in the `tags` field of the element, if the note has no tag yet. With `none` or empty, not even the property is added |
-| `copy` | According to the `copy` field of the element, in the table below |
-| `position` | The value of the `position` field of the element, except `999`, which is not valid in notes |
 | `created` | The [day of creation](#created) |
 | `modified` | The day and time of creation, [updated on every edit](#modified) |
+| `copy` | According to the `copy` field of the element, in the table below |
+| `position` | The value of the `position` field of the element, except `999`, which is not valid in notes |
 
 | `copy` in the element | `copy` property in the new note |
 | --- | --- |
@@ -310,18 +310,18 @@ The Prisme properties have their own icons, and valid values appear in the accen
 
 | Property | Icon |
 | --- | --- |
-| `prisme` | Pyramid |
+| `created` and the old `date` | Calendar |
+| `modified` | Square with a pencil |
 | `copy`, checkbox | Pages with `−` when unchecked and with `✓` when checked |
 | `copy`, number | Pages with `×` for `0`, `−` for `1` and `✓` for `2` |
 | `position` | Changes with the value: up arrow for the start, down arrow for the end (with a bar for `9`, without a bar for `8` and only the tip for `7`), `H1` to `H6` for headings and a prohibition sign for `99`, empty or invalid |
-| `created` and the old `date` | Calendar |
-| `modified` | Square with a pencil |
+| `prisme` | Pyramid |
 
 ### Corrective paste
 
 When you paste text with several lines from the keyboard clipboard on a phone, Obsidian can remove line breaks elsewhere in the note, next to properties, elements, tables and horizontal rules. It is a bug in Obsidian itself, which happens even without plugins.
 
-Prisme corrects this paste with `paste: true` in the Prisme element of the [Prisme note](#prisme-note), which already comes that way when it is created. In an older Prisme note, add the field. With `false`, without the field or without a marked note, Obsidian pastes as usual. The option has no button and no property.
+Prisme corrects this paste with `corrective-paste: true` in the Prisme element of the [Prisme note](#prisme-note), which already comes that way when it is created. In an older Prisme note, add the field. With `false`, without the field or without a marked note, Obsidian pastes as usual. The option has no button and no property. The old name of the field, `paste`, is still accepted. If both are in the element, `corrective-paste` applies.
 
 It does not act inside tables. If the keyboard is still underlining the word you are typing, add a space before you paste.
 
