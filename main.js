@@ -3948,6 +3948,7 @@ const PRISME_TAG_FIELD = 'tags';
 const PRISME_PROPERTIES_FIELD = 'properties';
 const PRISME_NOTE_PROPERTIES = [PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_DATE_FIELD, PRISME_MODIFIED_FIELD];
 const PRISME_TAG_VALUE = /^(?!\d+$)[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~[\]\\\s]+$/;
+const PRISME_PASTE_FIELD = 'paste';
 const PRISME_MENU_FIELD = 'menu';
 const PRISME_DATE_DELAY = 600;
 const PRISME_DATE_TEMPLATE_WAIT = 300000;
@@ -3957,12 +3958,12 @@ const PRISME_MODIFIED_RETRY = 250;
 const PRISME_MODIFIED_SAVE = 5000;
 const PRISME_CURSOR_WAIT = 3000;
 const PRISME_MOMENT_VALUE = /^(?:null|~|\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)$/i;
-const PRISME_BLOCK_FIELDS = ['profile', ...PRISME_LAYOUT_FIELDS, PRISME_PROPERTIES_FIELD, PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_MENU_FIELD, ...PRISME_FIELDS, 'action'];
+const PRISME_BLOCK_FIELDS = ['profile', ...PRISME_LAYOUT_FIELDS, PRISME_PROPERTIES_FIELD, PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_PASTE_FIELD, PRISME_MENU_FIELD, ...PRISME_FIELDS, 'action'];
 const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncopy: 0\nposition: 0\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 150%-125%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
+const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncopy: 0\nposition: 0\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 150%-125%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
@@ -4035,6 +4036,7 @@ function prismeOptions(source, configPath = '') {
   const tag = ProfileSettings.alternativeText(fields[PRISME_TAG_FIELD]);
   if (tag && !PRISME_TAG_VALUE.test(tag)) throw Error('Use a valid tag without spaces in tags, such as project or project/idea, or none.');
   notePropertyNames(fields[PRISME_PROPERTIES_FIELD]);
+  if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? 'false').toLowerCase())) throw Error('Use paste: true or paste: false.');
   const menu = (fields[PRISME_MENU_FIELD] ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(menu)) throw Error('Use menu: true or menu: false.');
   const layout = Object.fromEntries([...PRISME_LAYOUT_FIELDS, PRISME_OLD_CALENDAR_FIELD].filter(field => field in fields).map(field => [field, fields[field]]));
@@ -4263,6 +4265,7 @@ class ElementControls extends ElementComponent {
     this.register(this.releaseWaiting);
   }
   applyConfig(config, clicked = false) {
+    this.correctPaste = config[PRISME_PASTE_FIELD];
     const position = config[PRISME_POSITION_FIELD], copy = config[PRISME_COPY_FIELD][0];
     const positionChanged = this.position !== position, copyChanged = this.copy !== copy;
     if (positionChanged) {
@@ -4507,7 +4510,7 @@ class ElementControls extends ElementComponent {
       if (view) this.handlePaste(event, view.editor);
     }, true);
     this.registerDomEvent(doc, 'beforeinput', event => {
-      if (event.inputType !== 'insertText' || !event.cancelable || !/[\r\n]/.test(event.data || '')) return;
+      if (!this.correctPaste || event.inputType !== 'insertText' || !event.cancelable || !/[\r\n]/.test(event.data || '')) return;
       if (event.target?.closest?.('input, textarea, select, table')) return;
       const cm = inputView(event.target)?.editor.cm;
       if (!cm || cm.composing || cm.state.readOnly) return;
@@ -4859,6 +4862,8 @@ module.exports = class Prisme extends Plugin {
       config[field] = pattern.test(value ?? '') ? value : standard;
       if (field === PRISME_POSITION_FIELD) config.positionState = value ? pattern.test(value) ? null : 'invalid' : 'setup';
     }
+    const paste = blocks.map(block => prismeLine(block.source, PRISME_PASTE_FIELD)).find(Boolean);
+    config[PRISME_PASTE_FIELD] = !!paste && (prismeValue(paste, PRISME_PASTE_FIELD) || '').toLowerCase() === 'true';
     return config;
   }
   async refreshPrismeConfig(clicked = false) {
