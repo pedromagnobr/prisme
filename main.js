@@ -3955,6 +3955,7 @@ const PRISME_MODIFIED_DELAY = 3000;
 const PRISME_MODIFIED_READING_DELAY = 300;
 const PRISME_MODIFIED_RETRY = 250;
 const PRISME_MODIFIED_SAVE = 5000;
+const PRISME_CURSOR_WAIT = 3000;
 const PRISME_MOMENT_VALUE = /^(?:null|~|\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)$/i;
 const PRISME_BLOCK_FIELDS = ['profile', ...PRISME_LAYOUT_FIELDS, PRISME_PROPERTIES_FIELD, PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_MENU_FIELD, ...PRISME_FIELDS, 'action'];
 const twoDigits = value => String(value).padStart(2, '0');
@@ -5013,12 +5014,29 @@ module.exports = class Prisme extends Plugin {
     const missing = properties => additions.filter(([name]) => !filled(properties, name));
     const frontmatter = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(await vault.read(file));
     if (frontmatter && !missing(require('obsidian').parseYaml(frontmatter[1])).length) return;
+    this.keepCursorAfterProperties(file);
     this.stampedNotes.add(file);
     try {
       await fileManager.processFrontMatter(file, properties => {
         for (const [name, addition] of missing(properties)) properties[namesOf(name).flatMap(name => keysOf(properties, name))[0] || name] = addition;
       });
     } finally { this.stampedNotes.delete(file); }
+  }
+  keepCursorAfterProperties(file) {
+    const { workspace } = this.app, properties = view => /^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(view.editor.cm.state.doc.toString());
+    const waiting = new Set(workspace.getLeavesOfType('markdown').map(leaf => leaf.view).filter(view => view.file === file && view.editor?.cm && !properties(view)));
+    if (!waiting.size) return;
+    const event = workspace.on('editor-change', (_editor, view) => {
+      if (waiting.has(view)) queueMicrotask(() => {
+        const inserted = view.file === file && properties(view);
+        if (!inserted || !waiting.delete(view)) return;
+        const { cm } = view.editor, { main } = cm.state.selection;
+        if (main.empty && main.head === 0) cm.dispatch({ selection: { anchor: inserted[0].length } });
+        if (!waiting.size) stop();
+      });
+    });
+    const stop = () => { clearTimeout(timer); workspace.offref(event); };
+    const timer = setTimeout(stop, PRISME_CURSOR_WAIT);
   }
   watchNoteEdits() {
     const { vault, workspace } = this.app, plugin = this, wrapped = {};
