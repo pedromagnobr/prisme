@@ -495,3 +495,4 @@ body .prisme-page-conflict, body .prisme-page-conflict .menu-item-icon { color: 
 .prisme-welcome-date { display: grid; grid-template-columns: 1fr auto 1fr; width: 100%; margin: 0; padding: 4px 0 calc(clamp(8px, 2vw, 20px) - 4px - .1em); font-family: var(--font-text, var(--font-interface)); font-size: calc(.66em * var(--prisme-welcome-date-scale, 1)); font-weight: var(--bold-weight, 700); line-height: 1.35; color: var(--text-normal); white-space: pre; pointer-events: none; user-select: none; overflow-anchor: none; }
 .prisme-welcome-date > :first-child { text-align: end; }
 .prisme-welcome-date[hidden] { display: none; }
+.metadata-property.prisme-property-active[data-property-key="copy"] .metadata-property-warning-icon { display: none; }
