@@ -199,7 +199,7 @@ To show the date in the note, use `calendar: created` in the Prisme element or i
 
 #### Modified
 
-The `modified` property holds the day and time of the last change to the note, such as `2026-12-25T11:36`, in the time of the device and without the seconds. Prisme updates it the moment you edit, at most once per minute.
+The `modified` property holds the day and time of the last change to the note, such as `2026-12-25T11:36`, in the time of the device and without the seconds. Prisme updates it the moment you edit, at most once per minute. When you paste properties into a note that has none, the `modified` that came with the text stays as it is until the next edit.
 
 - It applies to every note that has the property, including those where you added it by hand, empty or with a date. It does not depend on the Prisme note. To stop updating a note, remove its property.
 - Notes without the property are never changed, and opening a note without changing anything does not alter it either.
