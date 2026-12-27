@@ -40,6 +40,7 @@ body .prisme-search-box [hidden][hidden][hidden] { display: none; }
 .prisme-search-box .prisme-search-search:focus-within { border-color: var(--prisme-search-accent); }
 .prisme-search-box .prisme-search-search-icon { display: flex; flex: 0 0 26px; color: var(--text-muted); }
 .prisme-search-box button.prisme-search-search-icon { align-items: center; justify-content: center; margin: 0; padding: 0; min-width: 0; min-height: 0; border: 0; box-shadow: none; background: transparent; cursor: pointer; }
+.prisme-search-box .prisme-search-search-icon > span { display: flex; }
 .prisme-search-box button.prisme-search-search-icon:focus-visible { outline: 2px solid var(--prisme-search-accent); outline-offset: 3px; }
 .prisme-search-box .prisme-search-search-icon svg { width: 26px; height: 26px; stroke-width: 1.7px; }
 .prisme-search-box .prisme-search-search input[type=search] {
