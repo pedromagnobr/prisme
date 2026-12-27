@@ -14,7 +14,7 @@ short-text: none
 inset: 0
 scale: 175%-150%
 calendar: today
-arrows: true
+arrows: hierarchy
 right-png: none
 left-png: none
 ```
@@ -53,7 +53,7 @@ short-text: **Welcome**
 icon: sun
 inset: 0-3
 scale: 175%-150%
-arrows: true
+arrows: hierarchy
 ```
 
 ## Date of the note
@@ -67,13 +67,24 @@ icon: sun
 calendar: created
 ```
 
+## Arrows by creation date
+
+The arrows follow the `created` property of the notes in the same folder, from the oldest to the newest. Replace it with `modified` or the name of another date property. If this note does not have the property, the element shows a warning.
+
+```welcome
+profile: none
+text: **Welcome**
+icon: sun
+arrows: created
+```
+
 ## Mini search
 
 ```welcome
 profile: none
 text: !((.here|Search in this note))
 icon: search
-arrows: false
+arrows: none
 ```
 
 ## Another icon

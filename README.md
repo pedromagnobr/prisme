@@ -42,7 +42,7 @@ You can also start from the [Prisme page in the Obsidian community](https://comm
    - **Prisme: Insert welcome**
    - **Prisme: Insert transparent clock**
 3. Move the cursor out of the inserted block, or switch to reading view, to see the element.
-4. To customize it, edit the fields of the block, such as the text, the icon, the links or the time zone.
+4. To customize it, turn off [element protection](#element-protection) and edit the fields of the block, such as the text, the icon, the links or the time zone. A block you type yourself stays free until the cursor leaves it.
 
 You can insert the same elements with the ribbon buttons. For example, this block creates a search in the note itself:
 
@@ -87,6 +87,7 @@ tags: draft
 copy: 1
 position: 0
 corrective-paste: true
+protect-elements: true
 menu: true
 home: [Prisme](https://github.com/pedromagnobr/prisme)
 favorite: [Pedro Azevedo](https://pedromx.com)
@@ -117,7 +118,7 @@ Only one note is in use: the one closest to the vault root. At the same depth, i
 The Prisme element holds the destinations of the shortcuts and shows the Prisme icon and version, with a button on each side. Both buttons can be hidden with `menu: false`:
 
 - **On the left**, it turns the note on or off: it checks or unchecks the `prisme` checkbox of the note where the element is, creating the property if it does not exist. The button follows the property, even when it is changed in another way.
-- **On the right**, it opens the code of the element for editing, with the cursor in the fields. In reading view, the note switches to editing mode. As with the other elements, you can also move the cursor to the block or use source mode.
+- **On the right**, it opens the code of the element for editing, with the cursor in the fields. In reading view, the note switches to editing mode. This element is never protected: you can also move the cursor to the block or use source mode.
 
 It accepts only these fields, all optional. Any other field shows a notice:
 
@@ -129,7 +130,8 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `tags`: the tag, without spaces, used in new notes when `tags` is in `properties`, such as `project` or `project/idea`. With `none`, empty or without the field, no tag is added.
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
-- `corrective-paste`: `true` or `false`. With `true`, it turns on [corrective paste](#corrective-paste). The created Prisme note already comes with `true`. Without the field, corrective paste is off.
+- `corrective-paste`: `true` or `false`. With `false`, it turns off [corrective paste](#corrective-paste). The default is `true`.
+- `protect-elements`: `true` or `false`. With `false`, it turns off [element protection](#element-protection). The default is `true`.
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
 - `action`: what the Prisme button and the **Prisme: Action** command do. The default is `configure`. See [`action` field](#action-field).
@@ -321,9 +323,22 @@ The Prisme properties have their own icons, and valid values appear in the accen
 
 When you paste text with several lines from the keyboard clipboard on a phone, Obsidian can remove line breaks elsewhere in the note, next to properties, elements, tables and horizontal rules. It is a bug in Obsidian itself, which happens even without plugins.
 
-Prisme corrects this paste with `corrective-paste: true` in the Prisme element of the [Prisme note](#prisme-note), which already comes that way when it is created. In an older Prisme note, add the field. With `false`, without the field or without a marked note, Obsidian pastes as usual. The option has no button and no property. The old name of the field, `paste`, is still accepted. If both are in the element, `corrective-paste` applies.
+Prisme corrects this paste by default, even without the field or without a marked note. To use Obsidian's own paste, set `corrective-paste: false` in the Prisme element of the [Prisme note](#prisme-note). The option has no button and no property. The old name of the field, `paste`, is still accepted. If both are in the element, `corrective-paste` applies.
 
 It does not act inside tables. If the keyboard is still underlining the word you are typing, add a space before you paste.
+
+### Element protection
+
+Welcome, the Transparent clock and Native search are protected against accidental changes in the editor. Protection is on by default, even without the field or without a marked note:
+
+- The cursor passes over the element without opening the code.
+- Deleting, cutting, pasting over, moving lines and replacing do not change the element. If the selection has text and elements, only the text changes.
+- In source mode, you can see and copy the code, but not edit it.
+- An element you are typing or have just pasted stays free until the cursor leaves it.
+
+When a change is prevented, a notice explains how to unlock. To edit or delete an element, set `protect-elements: false` in the Prisme element of the [Prisme note](#prisme-note) and go back to `true` when you finish. The Prisme element is the only one that is always free. The option has no button and no command.
+
+Protection only covers what you do in the editor. It does not prevent deleting the note, undoing a recent insertion, or changes made by sync, by other plugins or outside Obsidian. It also does not reach elements inside callouts or searches embedded with `!((...))`. With corrective paste off, multi-line text pasted from the phone keyboard next to an element may be refused.
 
 ### Positioning
 

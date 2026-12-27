@@ -3006,6 +3006,120 @@ function installEditorCopiers(controls) {
   controls.plugin.registerEditorExtension([field, tracker]);
   controls.register(() => { for (const owner of owners.values()) owner.unload(); owners.clear(); views.clear(); controls.refreshEditorCopiers = null; });
 }
+const PROTECTED_ELEMENTS = /^(?:welcome|transparent-clock|native-search)$/i;
+function installProtection(controls) {
+  if (!editorInfoField || typeof controls.plugin.registerEditorExtension !== 'function') return;
+  const { EditorState, StateField, ChangeSet, Transaction } = require('@codemirror/state');
+  const events = ['input', 'delete', 'move', 'indent', 'searchReplace'], scanned = new WeakMap();
+  const scan = doc => {
+    let result = scanned.get(doc);
+    if (result) return result;
+    const blocks = [];
+    let fence = null, frontmatter = false, start = 0, position = 0, number = 0;
+    for (const lines = doc.iterLines(); !lines.next().done;) {
+      const text = lines.value, from = position, to = from + text.length;
+      position = to + 1; number++;
+      if (number === 1 && text === '---') { frontmatter = true; continue; }
+      if (frontmatter) {
+        if (/^(?:---|\.\.\.)\s*$/.test(text)) { frontmatter = false; start = Math.min(doc.length, position); }
+        continue;
+      }
+      const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(text);
+      if (!marker) continue;
+      if (!fence) fence = { marker: marker[1], from, element: PROTECTED_ELEMENTS.test(marker[2].trim()) };
+      else if (!marker[2].trim() && marker[1][0] === fence.marker[0] && marker[1].length >= fence.marker.length) {
+        if (fence.element) blocks.push({ from: fence.from, to });
+        fence = null;
+      }
+    }
+    result = { blocks, start }; scanned.set(doc, result);
+    return result;
+  };
+  const existing = transaction => new Set(scan(transaction.startState.doc).blocks.map(block => transaction.changes.mapPos(block.from, 1)));
+  const draft = StateField.define({
+    create: () => null,
+    update: (value, transaction) => {
+      if (!controls.protectElements || value === null && !transaction.docChanged) return null;
+      const head = transaction.newSelection.main.head, { blocks } = scan(transaction.newDoc);
+      if (value !== null) {
+        const from = transaction.changes.mapPos(value, -1), block = blocks.find(block => block.from === from);
+        return head >= from && (!block || head <= block.to) ? from : null;
+      }
+      const written = blocks.find(block => head >= block.from && head <= block.to);
+      return written && !existing(transaction).has(written.from) ? written.from : null;
+    }
+  });
+  const intact = (doc, blocks, changes, result) => {
+    const kept = new Map(scan(result).blocks.map(block => [block.from, block.to]));
+    return blocks.every(block => {
+      const from = changes.mapPos(block.from, 1), to = changes.mapPos(block.to, -1);
+      return kept.get(from) === to && result.sliceString(from, to) === doc.sliceString(block.from, block.to);
+    });
+  };
+  const spare = (transaction, blocks) => {
+    const parts = [];
+    let written = null;
+    const write = (from, to, insert, length) => { parts.push({ from, to, insert }); if (length) written = { from, length }; };
+    transaction.changes.iterChanges((from, to, fromB, toB, inserted) => {
+      const text = inserted.toString(), gaps = [];
+      let cursor = from;
+      for (const block of blocks) {
+        if (block.from - 1 > to || block.to + 1 < from) continue;
+        if (block.from - 1 > cursor) gaps.push([cursor, Math.min(to, block.from - 1)]);
+        cursor = Math.max(cursor, block.to + 1);
+      }
+      if (cursor < to) gaps.push([cursor, to]);
+      if (gaps.length) { gaps.forEach(([from, to], index) => write(from, to, index ? '' : text, index ? 0 : text.length)); return; }
+      if (!text || from !== to && !text.trim()) return;
+      if (from === to && blocks.some(block => block.from === from)) { write(from, from, text.replace(/\n?$/, '\n'), text.replace(/\n$/, '').length); return; }
+      const after = blocks.findLast(block => from === to ? block.to === from : from <= block.from && to >= block.to);
+      if (after) { const insert = text.replace(/^\n?/, '\n'); write(after.to, after.to, insert, insert.length); }
+    });
+    const changes = ChangeSet.of(parts, transaction.startState.doc.length);
+    const anchor = written ? changes.mapPos(written.from, -1) + written.length : parts.length ? changes.mapPos(parts[0].from, -1) : 0;
+    return { changes, anchor };
+  };
+  const outside = (doc, blocks, start, head, previous) => {
+    const block = blocks.find(block => head >= block.from && head <= block.to);
+    if (!block) return head;
+    const walk = forward => {
+      for (let current = block; ;) {
+        const next = forward ? current.to + 1 : current.from - 1;
+        if (next < start || next > doc.length) return null;
+        current = blocks.find(block => next >= block.from && next <= block.to);
+        if (!current) return next;
+      }
+    };
+    const forward = previous <= block.from || previous <= block.to && head > (block.from + block.to) / 2;
+    return walk(forward) ?? walk(!forward) ?? (forward ? block.to : block.from);
+  };
+  const guard = EditorState.transactionFilter.of(transaction => {
+    if (!controls.protectElements || !transaction.docChanged && !transaction.selection) return transaction;
+    const { startState, changes } = transaction, doc = startState.doc, free = startState.field(draft, false) ?? null;
+    const blocks = scan(doc).blocks.filter(block => block.from !== free);
+    if (transaction.docChanged && blocks.length && events.some(event => transaction.isUserEvent(event))) {
+      let near = false;
+      changes.iterChangedRanges((from, to) => { near ||= blocks.some(block => from <= block.to + 1 && to >= block.from - 1); });
+      if (near && !intact(doc, blocks, changes, transaction.newDoc)) {
+        controls.warnProtection();
+        if (transaction.isUserEvent('move') || transaction.isUserEvent('indent')) return [];
+        const spared = spare(transaction, blocks);
+        if (spared.changes.empty || !intact(doc, blocks, spared.changes, spared.changes.apply(doc))) return [];
+        return { changes: spared.changes, selection: { anchor: spared.anchor }, userEvent: transaction.annotation(Transaction.userEvent), scrollIntoView: true };
+      }
+    }
+    if (!startState.field(editorLivePreviewField, false)) return transaction;
+    const selection = transaction.newSelection, { head, empty } = selection.main;
+    if (selection.ranges.length !== 1 || !empty) return transaction;
+    const { blocks: current, start } = scan(transaction.newDoc);
+    if (!current.length) return transaction;
+    const known = transaction.docChanged ? existing(transaction) : null, open = free === null ? null : changes.mapPos(free, -1);
+    const closed = current.filter(block => block.from !== open && (!known || known.has(block.from)));
+    const anchor = outside(transaction.newDoc, closed, start, head, changes.mapPos(startState.selection.main.head));
+    return anchor === head ? transaction : [transaction, { selection: { anchor }, sequential: true }];
+  });
+  controls.plugin.registerEditorExtension([draft, guard]);
+}
 function installReferenceEditor(plugin) {
   if (!editorLivePreviewField || !editorInfoField) return;
   const { StateField } = require('@codemirror/state');
@@ -3110,7 +3224,7 @@ function folderNeighbours(file) {
   for (let step = position + 1; !neighbours[1] && step < folders.length; step++) neighbours[1] = folderNotes(folders[step])[0] || null;
   return neighbours;
 }
-module.exports.nativeTools = { sectionCopyMode, openAction, accessLabel, validateAccess, opensPrismeNote, configuredSearchLinks, navigateSibling, fitWelcomeLabels, fitsSearchText, welcomePhrase, welcomeSearchLabel, welcomePositionLine, welcomePositionPoint, welcomePositionApplied, noteScroller, dailyNoteDate, folderNeighbours, confirmIcon, searchOnlyHeading, copySourceMetadata, icons: Object.fromEntries(SEARCH_OPTIONS.filter(option => option.icon).map(option => [option.name, [option.icon]])), editorManagedText, sectionCopyButton, installEditorCopiers, displayedHeading, parseNote, firstFocusTarget, nativeCopyEditors };
+module.exports.nativeTools = { sectionCopyMode, openAction, accessLabel, validateAccess, opensPrismeNote, configuredSearchLinks, navigateSibling, fitWelcomeLabels, fitsSearchText, welcomePhrase, welcomeSearchLabel, welcomePositionLine, welcomePositionPoint, welcomePositionApplied, noteScroller, dailyNoteDate, folderNeighbours, confirmIcon, searchOnlyHeading, copySourceMetadata, icons: Object.fromEntries(SEARCH_OPTIONS.filter(option => option.icon).map(option => [option.name, [option.icon]])), editorManagedText, sectionCopyButton, installEditorCopiers, installProtection, displayedHeading, parseNote, firstFocusTarget, nativeCopyEditors };
 
 return module.exports;
 })();
@@ -3348,7 +3462,7 @@ const module = { exports: {} }; const exports = module.exports;
 const { Plugin, MarkdownView, MarkdownRenderChild, MarkdownRenderer, Component, Notice, getIcon } = require('obsidian');
 
 const LANGUAGE = 'welcome';
-const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-text: none\ninset: 0\nscale: 175%-150%\ncalendar: today\narrows: true\nright-png: none\nleft-png: none\n```\n';
+const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-text: none\ninset: 0\nscale: 175%-150%\ncalendar: today\narrows: hierarchy\nright-png: none\nleft-png: none\n```\n';
 const NATIVE_ICONS = {
   reading: ['book-open'], editing: ['pencil'], note: ['file-text'], vault: ['vault'], clock: ['clock'],
   ...Object.fromEntries(Object.entries(SearchPlugin.nativeTools.icons).filter(([name]) => !/^[nu][1-6]$/.test(name))),
@@ -3365,6 +3479,76 @@ const CALENDAR_FIELD = 'calendar';
 const OLD_CALENDAR_FIELD = 'date';
 const CALENDAR_TODAY = 'today';
 const CALENDAR_CHECK = 60000;
+const ARROW_FOLDERS = 'hierarchy';
+const ARROW_NONE = 'none';
+const ARROW_MISSING = 'Property not found. Select hierarchy, none or a date or date and time property.';
+const ORDER_NAMES = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+function orderDate(properties, name) {
+  const find = name => Object.keys(properties || {}).find(key => key.normalize('NFC').toLowerCase() === name);
+  const key = find(name) ?? (Object.hasOwn(DATE_NAMES, name) ? find(DATE_NAMES[name]) : undefined);
+  const match = key && /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ](\d{2}):(\d{2})(?::(\d{2}))?)/.exec(String(properties[key] ?? '').trim());
+  if (!match) return null;
+  const [year, month, day, hour, minute, second] = match.slice(1).map(part => Number(part || 0));
+  const date = new Date(year, month - 1, day, hour, minute, second);
+  return date.getMonth() === month - 1 && date.getDate() === day ? date.getTime() : null;
+}
+class ArrowTrails {
+  constructor(app) { this.app = app; this.trails = new Map(); }
+  host(root) { return this.app.workspace.getLeavesOfType('markdown').find(leaf => leaf.view.containerEl.contains(root)) || root.closest('.hover-popover') || root; }
+  cached(file) { return this.scope(file).every(item => this.app.metadataCache.getFileCache(item)); }
+  scope(file) { return (file.parent?.children || []).filter(item => item.extension === 'md'); }
+  entry(file, order) { return { file, date: orderDate(this.app.metadataCache.getFileCache(file)?.frontmatter, order) }; }
+  photograph(file, order) {
+    return this.scope(file).map(item => this.entry(item, order)).filter(entry => entry.date !== null).sort((a, b) => a.date - b.date || ORDER_NAMES.compare(a.file.name, b.file.name) || a.file.path.localeCompare(b.file.path));
+  }
+  neighbours(root, file, order) {
+    if (!file || !this.app.metadataCache.getFileCache(file)) return [null, null];
+    if (this.entry(file, order).date === null) return null;
+    const matches = trail => (trail?.path === file.path || trail?.leaving === file.path) && trail.order === order;
+    const host = root.isConnected ? this.host(root) : [...this.trails].find(([, trail]) => matches(trail))?.[0];
+    if (!host) return [null, null];
+    const current = this.trails.get(host);
+    let trail = matches(current) ? current : null;
+    if (!trail) {
+      trail = { path: file.path, order, entries: this.photograph(file, order), provisional: !this.cached(file) };
+      this.trails.set(host, trail);
+    }
+    const index = trail.entries.findIndex(entry => entry.file === file);
+    const find = step => {
+      for (let position = index + step; index >= 0 && trail.entries[position]; position += step) {
+        const item = trail.entries[position].file;
+        if (this.app.vault.getAbstractFileByPath(item.path) === item && item.parent === file.parent) return item;
+      }
+      return null;
+    };
+    return [find(-1), find(1)];
+  }
+  follow(root, file) { const trail = this.trails.get(this.host(root)); if (trail) { trail.leaving = trail.path; trail.path = file.path; } }
+  indexed() {
+    for (const [host, trail] of this.trails) {
+      const file = trail.provisional && this.app.vault.getAbstractFileByPath(trail.path);
+      if (file && this.cached(file)) this.trails.delete(host);
+    }
+  }
+  add(file) {
+    if (file.extension !== 'md') return;
+    for (const trail of this.trails.values()) {
+      const current = this.app.vault.getAbstractFileByPath(trail.path);
+      if (current?.parent !== file.parent || trail.entries.some(entry => entry.file === file)) continue;
+      const entry = this.entry(file, trail.order), position = trail.entries.findIndex(item => item.date > entry.date);
+      if (entry.date === null) continue;
+      trail.entries.splice(position < 0 ? trail.entries.length : position, 0, entry);
+    }
+  }
+  rename(file, oldPath) { for (const trail of this.trails.values()) if (trail.path === oldPath) trail.path = file.path; this.add(file); }
+  prune() {
+    for (const [host, trail] of this.trails) {
+      const path = host.view ? host.view.file?.path : trail.path;
+      if (host.view ? path !== trail.path && path !== trail.leaving || !host.view.containerEl.isConnected : !host.isConnected) this.trails.delete(host);
+      else if (path === trail.path) trail.leaving = null;
+    }
+  }
+}
 const WELCOME_FIELDS = ['profile', 'text', 'icon', 'left-png', 'right-png', 'inset', 'arrows', CALENDAR_FIELD, 'scale', 'short-text'];
 function fields(source) { return ProfileSettings.fields(source, [...WELCOME_FIELDS, OLD_CALENDAR_FIELD], WELCOME_FIELDS); }
 const profileValue = ProfileSettings.value;
@@ -3389,8 +3573,8 @@ function options(source, configPath = '') {
   if (!insets) throw Error('Use an inset from 0 to 3 or a pair such as inset: 0-1.');
   const inset = Number(insets[1]), tightInset = Number(insets[2] ?? insets[1]);
   if (tightInset < inset) throw Error('The second inset must be equal to or greater than the first.');
-  const arrows = (raw.arrows ?? 'true').toLowerCase();
-  if (arrows !== 'true' && arrows !== 'false') throw Error('Use true or false.');
+  const arrows = (raw.arrows ?? ARROW_FOLDERS).normalize('NFC').toLowerCase();
+  if (!arrows || arrows === 'true' || arrows === 'false') throw Error(ARROW_MISSING);
   const oldDate = (raw[OLD_CALENDAR_FIELD] ?? 'false').toLowerCase();
   if (oldDate !== 'true' && oldDate !== 'false') throw Error('Use ' + CALENDAR_FIELD + ': today, the name of a date property, such as created or modified, or none.');
   const calendar = (raw[CALENDAR_FIELD] ?? (oldDate === 'true' ? 'created' : 'none')).normalize('NFC').toLowerCase();
@@ -3409,7 +3593,7 @@ function options(source, configPath = '') {
   const scale = Number(scales[1]);
   const tightScale = Number(scales[2] ?? scales[1]);
   if (tightScale > scale) throw Error('The second scale must be equal to or less than the first.');
-  return { source, configPath, profile: profileValue(raw.profile), phrase, shortPhrase, shortSearch, scale, tightScale, left: raw['left-png'] || '', right: raw['right-png'] || '', icon, arrows: arrows === 'true', date: calendar === 'none' ? '' : calendar, inset, tightInset };
+  return { source, configPath, profile: profileValue(raw.profile), phrase, shortPhrase, shortSearch, scale, tightScale, left: raw['left-png'] || '', right: raw['right-png'] || '', icon, arrows: arrows !== ARROW_NONE, arrowOrder: arrows === ARROW_FOLDERS || arrows === ARROW_NONE ? '' : arrows, date: calendar === 'none' ? '' : calendar, inset, tightInset };
 }
 
 function imageTarget(value) {
@@ -3583,6 +3767,7 @@ class Welcome extends MarkdownRenderChild {
         event.preventDefault(); event.stopPropagation();
         const file = this.neighbours?.[index]; if (!file || slot.hidden) return;
         clickFolderStep(button, index);
+        if (this.effectiveOptions?.arrowOrder) this.plugin.trails.follow(this.root, file);
         const popup = this.root.closest('.hover-popover');
         const open = popup ? this.plugin.search.floatingNavigation.open(popup, file.path, this.sourcePath, true) : this.plugin.search.navigation.openWelcome(file, this.root);
         Promise.resolve(open).catch(() => {});
@@ -3630,7 +3815,7 @@ class Welcome extends MarkdownRenderChild {
       this.date.empty();
       for (const text of parts || []) this.date.createSpan({ text });
     }
-    this.date.hidden = !parts;
+    this.date.hidden = !parts || !!this.arrowMissing;
     this.syncDateScale();
   }
   syncDateScale() {
@@ -3649,8 +3834,10 @@ class Welcome extends MarkdownRenderChild {
       this.root.classList.toggle('prisme-welcome-mini-settling', hasMini);
     }
     this.hasPhrase = !!effective.phrase;
-    this.neighbours = SearchPlugin.nativeTools.folderNeighbours(this.plugin.app.vault.getAbstractFileByPath(this.sourcePath));
-    this.navigation.forEach(({ slot, button }, index) => { if (!this.hasPhrase || this.phraseError) slot.hidden = true; setFolderNavigationState(button, index, !!this.neighbours[index]); });
+    const noteFile = this.plugin.app.vault.getAbstractFileByPath(this.sourcePath);
+    this.neighbours = effective.arrowOrder ? this.plugin.trails.neighbours(this.root, noteFile, effective.arrowOrder) : SearchPlugin.nativeTools.folderNeighbours(noteFile);
+    this.showArrowError(!this.neighbours);
+    this.navigation.forEach(({ slot, button }, index) => { if (!this.hasPhrase || this.phraseError) slot.hidden = true; setFolderNavigationState(button, index, !!this.neighbours?.[index]); });
     if (this.iconName !== effective.icon) {
       this.icon.empty(); const svg = iconElement(this.root.ownerDocument, effective.icon);
       if (svg) this.icon.appendChild(svg);
@@ -3799,7 +3986,13 @@ class Welcome extends MarkdownRenderChild {
       for (const { slot } of this.navigation) slot.hidden = true;
     }
   }
-  updateVisibility() { this.root.hidden = !this.hasPhrase && this.icon.hidden && this.left.hidden && this.right.hidden; }
+  showArrowError(missing) {
+    if (missing && !this.arrowError) this.arrowError = this.containerEl.createDiv({ cls: 'prisme-welcome-error', text: 'Prisme: ' + ARROW_MISSING });
+    if (this.arrowError) this.arrowError.hidden = !missing;
+    this.arrowMissing = missing;
+    this.syncDate();
+  }
+  updateVisibility() { this.root.hidden = this.arrowMissing || !this.hasPhrase && this.icon.hidden && this.left.hidden && this.right.hidden; }
   updateLayout() {
     if (this.disposed) return;
     const ratio = Math.max(1, ...[this.left, this.right].filter(image => !image.hidden && image.naturalWidth > 0 && image.naturalHeight > 0).map(image => image.naturalWidth / image.naturalHeight));
@@ -3950,11 +4143,15 @@ class PrismeElement extends Welcome {
 module.exports = class WelcomeBlocks extends Plugin {
   prismeElement(container, source, context, text, config, resolveConfig) {
     const { sourcePath } = context;
-    const layoutOptions = ({ layout }, path) => options('icon: prisme\ntext: **' + text + '**\narrows: false' + Object.entries(layout).map(([field, value]) => '\n' + field + ': ' + value).join(''), path);
+    const layoutOptions = ({ layout }, path) => options('icon: prisme\ntext: **' + text + '**\narrows: none' + Object.entries(layout).map(([field, value]) => '\n' + field + ': ' + value).join(''), path);
     return Object.assign(new PrismeElement(container, this, layoutOptions(config, sourcePath), sourcePath), { blockSource: source, context, config, resolveConfig, layoutOptions });
   }
   onload() {
-    this.elements = new Set(); this.profileFiles = new Map(); this.running = true;
+    this.elements = new Set(); this.profileFiles = new Map(); this.running = true; this.trails = new ArrowTrails(this.app);
+    this.registerEvent(this.app.workspace.on('file-open', () => this.trails.prune()));
+    this.registerEvent(this.app.metadataCache.on('resolved', () => this.trails.indexed()));
+    this.registerEvent(this.app.metadataCache.on('changed', file => this.trails.add(file)));
+    this.registerEvent(this.app.vault.on('rename', (file, oldPath) => this.trails.rename(file, oldPath)));
     this.registerMarkdownCodeBlockProcessor(LANGUAGE, (source, element, context) => {
       try { context.addChild(new Welcome(element, this, options(source, context.sourcePath), context.sourcePath)); }
       catch (error) { element.createDiv({ cls: 'prisme-welcome-error', text: 'Prisme: ' + error.message }); }
@@ -4053,6 +4250,8 @@ const PRISME_NOTE_PROPERTIES = [PRISME_TAG_FIELD, PRISME_DATE_FIELD, PRISME_MODI
 const PRISME_TAG_VALUE = /^(?!\d+$)[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~[\]\\\s]+$/;
 const PRISME_PASTE_FIELD = 'corrective-paste';
 const PRISME_OLD_PASTE_FIELD = 'paste';
+const PRISME_PROTECT_FIELD = 'protect-elements';
+const PRISME_PROTECT_NOTICE = 10000;
 const PRISME_MENU_FIELD = 'menu';
 const PRISME_DATE_DELAY = 600;
 const PRISME_DATE_TEMPLATE_WAIT = 300000;
@@ -4062,12 +4261,12 @@ const PRISME_MODIFIED_RETRY = 250;
 const PRISME_MODIFIED_SAVE = 5000;
 const PRISME_CURSOR_WAIT = 3000;
 const PRISME_MOMENT_VALUE = /^(?:null|~|\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)$/i;
-const PRISME_BLOCK_FIELDS = ['profile', ...PRISME_LAYOUT_FIELDS, PRISME_PROPERTIES_FIELD, PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_PASTE_FIELD, PRISME_MENU_FIELD, ...PRISME_FIELDS, 'action'];
+const PRISME_BLOCK_FIELDS = ['profile', ...PRISME_LAYOUT_FIELDS, PRISME_PROPERTIES_FIELD, PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_PASTE_FIELD, PRISME_PROTECT_FIELD, PRISME_MENU_FIELD, ...PRISME_FIELDS, 'action'];
 const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
+const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\n' + PRISME_PROTECT_FIELD + ': true\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
@@ -4140,7 +4339,8 @@ function prismeOptions(source, configPath = '') {
   const tag = ProfileSettings.alternativeText(fields[PRISME_TAG_FIELD]);
   if (tag && !PRISME_TAG_VALUE.test(tag)) throw Error('Use a valid tag without spaces in tags, such as project or project/idea, or none.');
   notePropertyNames(fields[PRISME_PROPERTIES_FIELD]);
-  if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? fields[PRISME_OLD_PASTE_FIELD] ?? 'false').toLowerCase())) throw Error('Use corrective-paste: true or corrective-paste: false.');
+  if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? fields[PRISME_OLD_PASTE_FIELD] ?? 'true').toLowerCase())) throw Error('Use corrective-paste: true or corrective-paste: false.');
+  if (!['true', 'false'].includes((fields[PRISME_PROTECT_FIELD] ?? 'true').toLowerCase())) throw Error('Use protect-elements: true or protect-elements: false.');
   const menu = (fields[PRISME_MENU_FIELD] ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(menu)) throw Error('Use menu: true or menu: false.');
   const layout = Object.fromEntries([...PRISME_LAYOUT_FIELDS, PRISME_OLD_CALENDAR_FIELD].filter(field => field in fields).map(field => [field, fields[field]]));
@@ -4337,6 +4537,7 @@ class ElementControls extends ElementComponent {
   onload() {
     this.running = true;
     SearchPlugin.nativeTools.installEditorCopiers(this);
+    SearchPlugin.nativeTools.installProtection(this);
     this.copyRibbon = this.plugin.addRibbonIcon(COPY_ICONS[1], COPY_LABELS[1], () => this.plugin.changePrismeControl(PRISME_COPY_FIELD));
     this.positionRibbon = this.plugin.addRibbonIcon('mouse-pointer-2', POSITION_COMMAND, () => this.plugin.changePrismeControl(PRISME_POSITION_FIELD));
     this.updateRibbon(this.copyRibbon, this.copyLabel()); this.updateRibbon(this.positionRibbon, this.positionLabel());
@@ -4368,8 +4569,14 @@ class ElementControls extends ElementComponent {
     this.releaseWaiting = () => { for (const event of events) doc.removeEventListener(event, interact, true); };
     this.register(this.releaseWaiting);
   }
+  warnProtection() {
+    const now = Date.now(), recent = now - (this.protectionWarned || 0) < PRISME_PROTECT_NOTICE;
+    if (recent) return;
+    this.protectionWarned = now;
+    setTimeout(() => new ElementNotice('Prisme: The elements are protected. To edit or delete them, use ' + PRISME_PROTECT_FIELD + ': false in the Prisme element of the Prisme note.', PRISME_PROTECT_NOTICE), 0);
+  }
   applyConfig(config, clicked = false) {
-    this.correctPaste = config[PRISME_PASTE_FIELD];
+    this.correctPaste = config[PRISME_PASTE_FIELD]; this.protectElements = config[PRISME_PROTECT_FIELD];
     const position = config[PRISME_POSITION_FIELD], copy = config[PRISME_COPY_FIELD][0];
     const positionChanged = this.position !== position, copyChanged = this.copy !== copy;
     if (positionChanged) {
@@ -4967,7 +5174,9 @@ module.exports = class Prisme extends Plugin {
       if (field === PRISME_POSITION_FIELD) config.positionState = value ? pattern.test(value) ? null : 'invalid' : 'setup';
     }
     const paste = blocks.flatMap(({ source }) => [PRISME_PASTE_FIELD, PRISME_OLD_PASTE_FIELD].map(field => { const line = prismeLine(source, field); return line && { line, field }; })).find(Boolean);
-    config[PRISME_PASTE_FIELD] = !!paste && (prismeValue(paste.line, paste.field) || '').toLowerCase() === 'true';
+    config[PRISME_PASTE_FIELD] = !paste || (prismeValue(paste.line, paste.field) || '').toLowerCase() !== 'false';
+    const protect = blocks.map(({ source }) => prismeLine(source, PRISME_PROTECT_FIELD)).find(Boolean);
+    config[PRISME_PROTECT_FIELD] = !protect || (prismeValue(protect, PRISME_PROTECT_FIELD) || '').toLowerCase() !== 'false';
     return config;
   }
   async refreshPrismeConfig(clicked = false) {
