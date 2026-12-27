@@ -290,7 +290,7 @@ The results appear in groups of 40, with **Show more** when needed. YAML propert
 
 The outer frame of the block and the native edit block button are hidden in all elements, including when you hover over or focus the block. The dividers of the clock and the outlines of the search fields and filters are preserved.
 
-Transparent background, with the font and colors inherited from the theme and CSS of Obsidian. The binoculars and the other icons keep the normal color. Only the outline receives the accent color when you focus the box or select a filter.
+Transparent background, with the font and colors inherited from the theme and CSS of Obsidian. The text of the box uses 125% of the size of the note text; the mini search keeps the normal size. The binoculars and the other icons keep the normal color. Only the outline receives the accent color when you focus the box or select a filter.
 
 The buttons are on the left and on the same line, aligned with the edge of the box. The row of filters has no scroll bar: on mobile, drag it; on a PC, use the arrows that appear on hover when needed. The result count keeps its own indentation.
 
