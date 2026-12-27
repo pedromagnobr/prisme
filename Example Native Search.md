@@ -3,7 +3,7 @@ focus: false
 text: Search this note
 home: [[Example Native Search#Projects]]
 favorite: [[Example Native Search#References]]
-elements: prisme, home, favorite, daily-note, previous, next, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, file-explorer, search, bookmarks, quick-switcher
+elements: prisme, home, favorite, daily-note, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, previous, next, file-explorer, search, bookmarks, quick-switcher
 profile: main
 ```
 
