@@ -3981,7 +3981,7 @@ const PRISME_DESTINATION_COMMANDS = [
 const PRISME_LINKS = new Map(PRISME_DESTINATION_COMMANDS.map(destination => [destination.field.replace(/^n(?=\d)/, 'note').replace(/^u(?=\d)/, 'url'), destination]));
 const POSITION_COMMAND = 'Position at start of note';
 const POSITION_LABELS = { 0: POSITION_COMMAND, 9: 'Position at end of note', 1: 'Position at first heading 1', 10: 'Position at last heading 1', 999: 'Positioning off' };
-const POSITION_STATES = { setup: { label: 'Set up positioning', icon: 'binary' }, invalid: { label: 'Invalid position', icon: 'ban' } };
+const POSITION_STATES = { setup: { label: 'Set up positioning', icon: 'mouse-pointer-2' }, invalid: { label: 'Invalid position', icon: 'ban' } };
 const COPY_LABELS = { 1: 'Showing copiers', 2: 'Copiers always visible', 0: 'Hiding copiers' };
 const COPY_TITLES = Object.values(COPY_LABELS);
 const COPY_ICONS = { 1: 'copy-minus', 2: 'copy-check', 0: 'copy-x' };
@@ -4236,10 +4236,10 @@ class ElementControls extends ElementComponent {
     this.running = true;
     SearchPlugin.nativeTools.installEditorCopiers(this);
     this.copyRibbon = this.plugin.addRibbonIcon(COPY_ICONS[1], COPY_LABELS[1], () => this.plugin.changePrismeControl(PRISME_COPY_FIELD));
-    this.positionRibbon = this.plugin.addRibbonIcon('binary', POSITION_COMMAND, () => this.plugin.changePrismeControl(PRISME_POSITION_FIELD));
+    this.positionRibbon = this.plugin.addRibbonIcon('mouse-pointer-2', POSITION_COMMAND, () => this.plugin.changePrismeControl(PRISME_POSITION_FIELD));
     this.updateRibbon(this.copyRibbon, this.copyLabel()); this.updateRibbon(this.positionRibbon, this.positionLabel());
     this.plugin.addCommand({ id: 'toggle-copiers', name: 'Show or hide copiers', icon: 'copy', callback: () => this.plugin.changePrismeControl(PRISME_COPY_FIELD) });
-    this.plugin.addCommand({ id: 'toggle-positioning', name: POSITION_COMMAND, icon: 'binary', callback: () => this.plugin.changePrismeControl(PRISME_POSITION_FIELD) });
+    this.plugin.addCommand({ id: 'toggle-positioning', name: POSITION_COMMAND, icon: 'mouse-pointer-2', callback: () => this.plugin.changePrismeControl(PRISME_POSITION_FIELD) });
     this.registerEvent(this.app.workspace.on('file-open', () => { this.sync(); this.enter(true); }));
     for (const event of ['active-leaf-change', 'layout-change']) this.registerEvent(this.app.workspace.on(event, () => { this.sync(); this.enter(); }));
     this.registerEvent(this.app.vault.on('modify', () => this.hideAll()));
