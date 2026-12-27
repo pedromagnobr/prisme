@@ -1187,9 +1187,9 @@ class SearchBox extends MarkdownRenderChild {
     const toolbar = root.createDiv({ cls: 'prisme-search-search-tools' });
     const search = toolbar.createDiv({ cls: 'prisme-search-search' });
     const icon = search.createEl('button', { cls: 'prisme-search-search-icon', attr: { type: 'button' } });
-    const glyph = icon.createSpan(); setIcon(glyph, 'search'); accessibleName(icon, 'Reverse the order of the results');
+    const glyph = icon.createSpan(); setIcon(glyph, 'binoculars'); accessibleName(icon, 'Reverse the order of the results');
     for (const type of ['pointerdown', 'mousedown']) this.registerDomEvent(icon, type, event => event.preventDefault());
-    this.registerDomEvent(icon, 'click', event => { event.preventDefault(); event.stopPropagation(); this.reverseResults = !this.reverseResults; this.visibleLimit = 40; confirmIcon(glyph, 'arrow-left-right', 'search', this); this.update(); });
+    this.registerDomEvent(icon, 'click', event => { event.preventDefault(); event.stopPropagation(); this.reverseResults = !this.reverseResults; this.visibleLimit = 40; setIcon(glyph, this.reverseResults ? 'arrow-down-up' : 'binoculars'); this.update(); });
     this.input = search.createEl('input', { type: 'search', placeholder: this.placeholder, attr: { autocomplete: 'off', spellcheck: 'false' } });
     accessibleName(this.input, this.placeholder);
     this.clear = this.button(search, 'Clear search', 'x', () => { this.input.value = ''; if (this.miniOption) { this.selected.delete(this.miniOption.key); } this.syncMiniOption(); this.update(); this.input.focus({ preventScroll: true }); });
@@ -1789,8 +1789,8 @@ module.exports = class NativeSearch extends Plugin {
         element.createDiv({ cls: 'prisme-search-config-error', text: 'Prisme: ' + error.message, attr: { role: 'alert' } });
       }
     });
-    this.addCommand({ id: 'insert-native-search', name: 'Insert native search', icon: 'search', editorCallback: editor => editor.replaceSelection(insertionText(this.app, editor)) });
-    this.insertRibbon = this.addRibbonIcon('search', 'Insert native search', () => {
+    this.addCommand({ id: 'insert-native-search', name: 'Insert native search', icon: 'binoculars', editorCallback: editor => editor.replaceSelection(insertionText(this.app, editor)) });
+    this.insertRibbon = this.addRibbonIcon('binoculars', 'Insert native search', () => {
       const view = this.app.workspace.getActiveViewOfType(MarkdownView);
       if (!view || view.getMode() !== 'source') { new Notice('Open a note in editing mode to insert the native search.'); return; }
       view.editor.replaceSelection(insertionText(this.app, view.editor));
@@ -2786,7 +2786,7 @@ function installReferenceSuggestions(plugin) {
       element.addClass('mod-complex', 'prisme-search-reference-suggestion');
       const folder = value.path.includes('/') ? value.path.slice(0, value.path.lastIndexOf('/') + 1) : '';
       if (value.filter || value.profile || folder) {
-        const icon = element.createDiv({ cls: 'suggestion-icon' }); setIcon(icon, value.filter ? miniSearchOption(value.name)?.icon || 'filter' : value.profile ? 'search' : 'file-text');
+        const icon = element.createDiv({ cls: 'suggestion-icon' }); setIcon(icon, value.filter ? miniSearchOption(value.name)?.icon || 'filter' : value.profile ? 'binoculars' : 'file-text');
       }
       const content = element.createDiv({ cls: 'suggestion-content' });
       content.createDiv({ cls: 'suggestion-title', text: value.name });

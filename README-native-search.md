@@ -12,7 +12,7 @@ This component is part of the **Prisme** plugin. Install and enable only Prisme 
 
 ## Insert
 
-The magnifying glass in the ribbon and the command **Insert native search** insert:
+The binoculars in the ribbon and the command **Insert native search** insert:
 
 ````markdown
 ```native-search
@@ -231,7 +231,7 @@ The count starts at 1 and refers to the opening line of the block, including the
 
 The search goes through the headings and the content of the sections of the note itself. It ignores differences in case and accents. All the words typed must occur in the same result.
 
-Clicking the magnifying glass reverses the order of the results; clicking again returns to the original order. To show the results above the box, use `inverted: true`.
+Clicking the binoculars reverses the order of the results, and the icon becomes two arrows, one down and one up, while the order is reversed. Clicking again returns to the original order and to the binoculars. To show the results above the box, use `inverted: true`.
 
 The headings and the content are rendered by native Markdown. For example, `# *Important*` appears as a heading in italics.
 
@@ -290,7 +290,7 @@ The results appear in groups of 40, with **Show more** when needed. YAML propert
 
 The outer frame of the block and the native edit block button are hidden in all elements, including when you hover over or focus the block. The dividers of the clock and the outlines of the search fields and filters are preserved.
 
-Transparent background, with the font and colors inherited from the theme and CSS of Obsidian. The magnifying glass and the icons keep the normal color. Only the outline receives the accent color when you focus the box or select a filter.
+Transparent background, with the font and colors inherited from the theme and CSS of Obsidian. The binoculars and the other icons keep the normal color. Only the outline receives the accent color when you focus the box or select a filter.
 
 The buttons are on the left and on the same line, aligned with the edge of the box. The row of filters has no scroll bar: on mobile, drag it; on a PC, use the arrows that appear on hover when needed. The result count keeps its own indentation.
 
@@ -314,7 +314,7 @@ Daily note opens or creates the daily note in the current vault, using Obsidian'
 
 `file-explorer`, `search`, `bookmarks` and `settings` open Obsidian's native features. They are only actions and use no extra fields in the block. `tags` is the name of the Tags element.
 
-The magnifying glass in the ribbon shows the hint **Insert native search**. The controls of the box remain without hover hints.
+The binoculars in the ribbon show the hint **Insert native search**. The controls of the box remain without hover hints.
 
 ## Favorite
 
