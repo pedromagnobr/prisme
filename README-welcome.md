@@ -21,8 +21,8 @@ icon: sun
 text: **Welcome**
 short-text: none
 inset: 0
-scale: 150%-125%
-calendar: none
+scale: 175%-150%
+calendar: today
 arrows: true
 right-png: none
 left-png: none
@@ -42,7 +42,7 @@ The block renders in reading view, in Live Preview with the cursor outside it an
 | `icon` | One of the names in the list below or `none` | `sun` |
 | `right-png` | PNG image from the vault or `none` | No image on the right |
 | `inset` | `0` to `3`, or a pair such as `0-3`: moves the images closer to the icon | `0` |
-| `scale` | `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `150%-125%`: size of the icon and the images | `150%-125%` |
+| `scale` | `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `175%-150%`: size of the icon and the images | `175%-150%` |
 | `arrows` | `true` or `false`: arrows to the previous and next note | `true` |
 | `calendar` | `today`, the name of a date property of the note, such as `created` or `modified`, or `none`: [date shown](#calendar) above the icon | No date |
 
@@ -142,7 +142,7 @@ The inset moves the equal side areas, preserving this symmetry.
 
 ```text
 inset: 0-3
-scale: 150%-125%
+scale: 175%-150%
 ```
 
 The second inset must be equal to or greater than the first, and the second scale must be equal to or less than the first.
