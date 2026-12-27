@@ -1664,7 +1664,7 @@ class SearchBox extends MarkdownRenderChild {
       if (!file || file.extension !== 'md') continue;
       const target = { path: file.path, subpath: hash < 0 ? '' : source.slice(hash) };
       const result = { headingMarkdown: source, line: 0 };
-      const button = this.button(embed, 'Edit embed: ' + source, 'pencil', () => this.editSession?.article === embed ? this.finishEdit(true) : this.beginEdit(result, embed, button, target), this.renderComponent);
+      const button = this.button(embed, 'Edit embed: ' + source, this.editSession ? 'pencil-off' : 'pencil', () => this.editSession?.article === embed ? this.finishEdit(true) : this.beginEdit(result, embed, button, target), this.renderComponent);
       button.classList.add('prisme-search-result-edit', 'prisme-search-embed-edit');
       if (!nativeOrigin) {
         const open = this.button(embed, 'Open embedded content at its source', 'maximize-2', async () => {
@@ -1722,7 +1722,7 @@ class SearchBox extends MarkdownRenderChild {
       if (target) for (const preview of article.querySelectorAll(':scope > .markdown-embed-content, :scope > .markdown-embed-title')) {
         session.hidden.push([preview, preview.hidden]); preview.hidden = true;
       }
-      setIcon(editButton, 'check');
+      setIcon(editButton, 'check'); this.syncEditIcons();
       const label = editButton.ownerDocument.getElementById(editButton.getAttribute('aria-labelledby'));
       if (label) label.textContent = 'Apply edit';
       this.plugin.resultDrafts.set(draft.path, draft); this.plugin.scheduleDraftSave();
@@ -1732,6 +1732,12 @@ class SearchBox extends MarkdownRenderChild {
       new Notice(error.message); console.error('Native search:', error);
     } finally { this.startingEdit = false; }
   }
+  syncEditIcons() {
+    for (const button of this.results.querySelectorAll('.prisme-search-result-edit')) {
+      if (button === this.editSession?.editButton || button.closest('.prisme-search-native-editor') || button.closest('.prisme-search-results') !== this.results) continue;
+      setIcon(button, this.editSession ? 'pencil-off' : 'pencil');
+    }
+  }
   releaseEdit(session) {
     session.input?.destroy(); this.removeChild(session.owner);
     session.cancel?.remove(); session.host.remove(); session.article.classList.remove('prisme-search-result-editing');
@@ -1740,7 +1746,7 @@ class SearchBox extends MarkdownRenderChild {
     setIcon(session.editButton, 'pencil');
     const label = session.editButton.ownerDocument.getElementById(session.editButton.getAttribute('aria-labelledby'));
     if (label) label.textContent = 'Edit result';
-    if (this.editSession === session) this.editSession = null;
+    if (this.editSession === session) { this.editSession = null; this.syncEditIcons(); }
     if (this.plugin.editingBox === this) this.plugin.editingBox = null;
   }
   async finishEdit(save) {
