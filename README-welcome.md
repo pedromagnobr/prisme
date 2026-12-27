@@ -22,7 +22,7 @@ text: **Welcome**
 short-text: none
 inset: 0
 scale: 175%-150%
-calendar: none
+calendar: today
 arrows: true
 right-png: none
 left-png: none

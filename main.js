@@ -3252,7 +3252,7 @@ const module = { exports: {} }; const exports = module.exports;
 const { Plugin, MarkdownView, MarkdownRenderChild, MarkdownRenderer, Component, Notice, getIcon } = require('obsidian');
 
 const LANGUAGE = 'welcome';
-const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-text: none\ninset: 0\nscale: 175%-150%\ncalendar: none\narrows: true\nright-png: none\nleft-png: none\n```\n';
+const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-text: none\ninset: 0\nscale: 175%-150%\ncalendar: today\narrows: true\nright-png: none\nleft-png: none\n```\n';
 const NATIVE_ICONS = {
   reading: ['book-open'], editing: ['pencil'], note: ['file-text'], vault: ['vault'], clock: ['clock'],
   ...Object.fromEntries(Object.entries(SearchPlugin.nativeTools.icons).filter(([name]) => !/^[nu][1-6]$/.test(name))),
