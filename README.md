@@ -89,9 +89,9 @@ position: 0
 corrective-paste: true
 protect-elements: true
 menu: true
-home: [Prisme](https://github.com/pedromagnobr/prisme)
-favorite: [Pedro Azevedo](https://pedromx.com)
-global-url: https://community.obsidian.md/plugins/prisme
+home: https://pedromx.com/home-page
+favorite: https://pedromx.com/obsidian
+global-url: [Prisme](https://pedromx.com/prisme)
 action: configure
 ```
 ````

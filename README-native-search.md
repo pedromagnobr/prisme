@@ -22,8 +22,8 @@ text: Search this note
 short-text: none
 inverted: false
 focus: false
-home: [Prisme](https://github.com/pedromagnobr/prisme)
-favorite: [Pedro Azevedo](https://pedromx.com)
+home: https://pedromx.com/home-page
+favorite: https://pedromx.com/obsidian
 ```
 ````
 
@@ -46,7 +46,7 @@ The box works in reading view and in Live Preview, with the cursor outside the b
 
 `text` and `short-text` accept **bold** and *italics*, as in `**Search** this *note*`. No other formatting has any effect: color, highlight, links and HTML are shown as text. To show a literal asterisk or underscore, use `\*` or `\_`.
 
-The insert command fills in Home and Favorite as in the example above. If it is not set, Favorite opens https://community.obsidian.md/plugins/prisme. Home requires a destination. Daily note is a native action and uses no field in the block.
+The insert command fills in Home and Favorite as in the example above. If it is not set, Favorite opens https://pedromx.com/prisme. Home requires a destination. Daily note is a native action and uses no field in the block.
 
 Without any settings, the box behaves like this block:
 
@@ -136,7 +136,7 @@ Both forms render in reading view, Live Preview and search results. The suggesti
 
 Access through a link with a valid profile works even with `focus: false` and keeps the destination over automatic positioning. Ctrl+Click or the middle button open it in another tab. No search or heading is created in the note during this navigation.
 
-The default Favorite opens https://community.obsidian.md/plugins/prisme in the browser, without depending on a local README.
+The default Favorite opens https://pedromx.com/prisme in the browser, without depending on a local README.
 
 ## Elements
 
@@ -322,4 +322,4 @@ The binoculars in the ribbon show the hint **Insert native search**. The control
 
 The `favorite` field sets the destination of the star button. It accepts `[[My note]]`, Markdown links, external addresses, app protocols and native commands such as `command: switcher:open`. Plain text is treated as the name of a note.
 
-The insert command fills in `[Pedro Azevedo](https://pedromx.com)`. With the field empty or missing, the button opens https://community.obsidian.md/plugins/prisme. There is no `note` field or `note` element: use `daily-note`, `favorite` or the buttons `n1` to `n6`.
+The insert command fills in `https://pedromx.com/obsidian`. With the field empty or missing, the button opens https://pedromx.com/prisme. There is no `note` field or `note` element: use `daily-note`, `favorite` or the buttons `n1` to `n6`.
