@@ -72,7 +72,7 @@ icon: prisme
 
 `text: none`, an empty field or a missing field show no text and reserve no line for the phrase. A phrase that does not fit the available width is cut with an ellipsis; set `short-text` to show a shorter text instead. With an icon and a phrase, the phrase appears below. Without a phrase, icon or images, the element is hidden and takes up no height.
 
-The phrase uses Obsidian's native Markdown, including **bold**, *italics*, internal and external links and links to attachments:
+The phrase accepts **bold**, *italics*, ~~strikethrough~~, internal and external links and links to attachments:
 
 ```text
 text: **Welcome** to *my vault*
@@ -81,7 +81,7 @@ text: Open [Obsidian](https://obsidian.md)
 text: See [[Attachments/manual.pdf|the manual]]
 ```
 
-Each line is an alternative. A line of the block that starts with `#` is ignored, like a comment. The links are clickable and follow Obsidian's native behavior. The phrase does not expand notes or attachments: `![[...]]` and `![...](...)` are converted into links without the `!`. Color, highlight with `==` and HTML have no effect and are shown as text. There are no hints when you hover over the element or the links.
+Each line is an alternative. A line of the block that starts with `#` is ignored, like a comment. The links are clickable and follow Obsidian's native behavior. The phrase does not expand notes or attachments: `![[...]]` and `![...](...)` are converted into links without the `!`. Any other formatting is shown as text: color, HTML, highlight, code, math, headings, lists, quotes, tables, tags, comments and footnotes. There are no hints when you hover over the element or the links.
 
 ## Short text
 
