@@ -44,6 +44,8 @@ The box works in reading view and in Live Preview, with the cursor outside the b
 | `u1` to `u6` | Addresses of the buttons `u1` to `u6`, external links only | Required if the button is in `elements` |
 | `profile` | Name of the model or reference to another block | Uses the local values |
 
+`text` and `short-text` accept **bold** and *italics*, as in `**Search** this *note*`. No other formatting has any effect: color, highlight, links and HTML are shown as text. To show a literal asterisk or underscore, use `\*` or `\_`.
+
 The insert command fills in Home and Favorite as in the example above. If it is not set, Favorite opens https://community.obsidian.md/plugins/prisme. Home requires a destination. Daily note is a native action and uses no field in the block.
 
 Without any settings, the box behaves like this block:
