@@ -2,7 +2,7 @@
 
 **Repository:** [pedromagnobr/prisme](https://github.com/pedromagnobr/prisme)
 
-A phrase between images from your vault, with an icon in the center and a look adapted to Obsidian. Transparent background, theme fonts and icon outlines in the accent color. Optional arrows lead to the previous and next note of the folder. No dividers or hover hints.
+A phrase between images from your vault, with an icon in the center and a look adapted to Obsidian. Transparent background, theme fonts and icon outlines in the accent color. Optional arrows lead to the previous and next note of the folder, in alphabetical or date order. No dividers or hover hints.
 
 [pedromagnobr](https://pedromx.com) · Obsidian 1.7.2 or later · Desktop and mobile.
 
@@ -23,13 +23,13 @@ short-text: none
 inset: 0
 scale: 175%-150%
 calendar: today
-arrows: true
+arrows: hierarchy
 right-png: none
 left-png: none
 ```
 ````
 
-The block renders in reading view, in Live Preview with the cursor outside it and in the results of Native search that preserve this block. In source mode, you edit the settings as usual.
+The block renders in reading view, in Live Preview with the cursor outside it and in the results of Native search that preserve this block. To edit the settings, first turn off [element protection](README.md#element-protection).
 
 ## Fields
 
@@ -43,7 +43,7 @@ The block renders in reading view, in Live Preview with the cursor outside it an
 | `right-png` | PNG image from the vault or `none` | No image on the right |
 | `inset` | `0` to `3`, or a pair such as `0-3`: moves the images closer to the icon | `0` |
 | `scale` | `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `175%-150%`: size of the icon and the images | `175%-150%` |
-| `arrows` | `true` or `false`: arrows to the previous and next note | `true` |
+| `arrows` | `hierarchy`, the name of a date property, such as `created` or `modified`, or `none`: [order of the arrows](#arrows) to the previous and next note | `hierarchy` |
 | `calendar` | `today`, the name of a date property of the note, such as `created` or `modified`, or `none`: [date shown](#calendar) above the icon | No date |
 
 Fields cannot be repeated. `inset`, `scale` and `arrows` do not accept an empty value: to use the default, remove the line. To include a colon, just write it as usual after `text:`.
@@ -106,7 +106,15 @@ text: !((Summary##internal-link))
 
 ## Arrows
 
-With `arrows: true` and a phrase set, the arrows **Previous note** and **Next note** appear, opening the previous and the next note of the same folder, in alphabetical order. At the end or the start of the folder, they continue to the next or previous folder at the same level, skipping those without notes. The folders in the vault root are not connected to each other. When you click them, the next note opens at the same scroll height where you were. A shorter note goes as far as it can. The arrows use the accent color and, when clicked, appear inside a circle. An arrow without a destination points to a bar and is disabled. The arrows disappear when they do not fit next to the content. With `arrows: false`, their space is free for the phrase or the search.
+With a phrase set, the arrows **Previous note** and **Next note** appear, opening the previous and the next note. The `arrows` field sets the order:
+
+- `hierarchy`: alphabetical order of the folder. At the end or the start of the folder, they continue to the next or previous folder at the same level, skipping those without notes. The folders in the vault root are not connected to each other.
+- `created`, `modified` or the name of any other date or date and time property: order of that date, only with the notes of the same folder. The left arrow leads to the older one and the right arrow to the newer one. At the end of the folder, they stop. Notes without the property, or with a value that is not a date, are left out. `created` and the old name `date` are equivalent.
+- `none`: the arrows do not appear, and their space is free for the phrase or the search.
+
+The date order is set when you open the note and kept while you follow the arrows, even if you edit the notes along the way. If the open note does not have the property or a date in it, the element shows **Property not found. Select hierarchy, none or a date or date and time property.** The old values `true` and `false` are no longer accepted and show the same message: replace them with `hierarchy` and `none`. With a profile, the field comes from the model, but the property read is the one of the note where the element is. The Previous note and Next note commands and buttons always follow the hierarchy.
+
+When you click the arrows, the next note opens at the same scroll height where you were. A shorter note goes as far as it can. The arrows use the accent color and, when clicked, appear inside a circle. An arrow without a destination points to a bar and is disabled. The arrows disappear when they do not fit next to the content.
 
 ## Calendar
 
