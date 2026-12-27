@@ -231,7 +231,7 @@ The count starts at 1 and refers to the opening line of the block, including the
 
 The search goes through the headings and the content of the sections of the note itself. It ignores differences in case and accents. All the words typed must occur in the same result.
 
-Clicking the binoculars reverses the order of the results, and the icon becomes two arrows, one down and one up, while the order is reversed. Clicking again returns to the original order and to the binoculars. To show the results above the box, use `inverted: true`.
+Clicking the binoculars reverses the order of the results; clicking again returns to the original order. To show the results above the box, use `inverted: true`.
 
 The headings and the content are rendered by native Markdown. For example, `# *Important*` appears as a heading in italics.
 
