@@ -3023,7 +3023,8 @@ const ClockPlugin = (() => {
 const module = { exports: {} }; const exports = module.exports;
 "use strict";
 
-const { Plugin, MarkdownView, MarkdownRenderChild, Notice } = require("obsidian");
+const { Plugin, MarkdownView, MarkdownRenderChild, Notice, getIcon } = require("obsidian");
+const CLOCK_ICON = getIcon("clock-fading") ? "clock-fading" : "clock";
 const LANGUAGE = "transparent-clock";
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -3150,10 +3151,10 @@ class TransparentClock extends Plugin {
     };
     this.registerMarkdownCodeBlockProcessor(LANGUAGE, renderClock);
     this.addCommand({
-      id: "insert-clock", name: "Insert transparent clock", icon: "clock",
+      id: "insert-clock", name: "Insert transparent clock", icon: CLOCK_ICON,
       editorCallback: editor => this.insertClock(editor)
     });
-    this.insertRibbon = this.addRibbonIcon("clock", "Insert transparent clock", () => {
+    this.insertRibbon = this.addRibbonIcon(CLOCK_ICON, "Insert transparent clock", () => {
       const view = this.app.workspace.getActiveViewOfType(MarkdownView);
       if (!view || view.getMode() !== "source") {
         new Notice("Open a note in editing mode to insert the transparent clock.");
