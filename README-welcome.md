@@ -81,7 +81,7 @@ text: Open [Obsidian](https://obsidian.md)
 text: See [[Attachments/manual.pdf|the manual]]
 ```
 
-Each line is an alternative. A line of the block that starts with `#` is ignored, like a comment. The links are clickable and follow Obsidian's native behavior. The phrase does not expand notes or attachments: `![[...]]` and `![...](...)` are converted into links without the `!`. HTML is shown as text. There are no hints when you hover over the element or the links.
+Each line is an alternative. A line of the block that starts with `#` is ignored, like a comment. The links are clickable and follow Obsidian's native behavior. The phrase does not expand notes or attachments: `![[...]]` and `![...](...)` are converted into links without the `!`. Color, highlight with `==` and HTML have no effect and are shown as text. There are no hints when you hover over the element or the links.
 
 ## Short text
 
