@@ -132,7 +132,7 @@ const module = { exports: {} }; const exports = module.exports;
 const { Plugin, MarkdownRenderChild, MarkdownRenderer, MarkdownView, Component, Notice, Platform, Scope, setIcon, setTooltip } = require('obsidian');
 
 const LANGUAGE = 'native-search';
-const DEFAULT_FAVORITE = 'https://community.obsidian.md/plugins/prisme';
+const DEFAULT_FAVORITE = 'https://pedromx.com/prisme';
 const DEFAULT_TEXT = 'Search this note';
 const linkContentCache = new WeakMap();
 const nativeEditorClasses = new WeakMap();
@@ -214,7 +214,7 @@ const SEARCH_OPTIONS = [
   ])
 ];
 const DEFAULT_ELEMENTS = SEARCH_OPTIONS.filter(option => !option.optional);
-const INSERT = '```native-search\nprofile: none\nelements: ' + DEFAULT_ELEMENTS.map(option => option.name).join(', ') + '\ntext: Search this note\nshort-text: none\ninverted: false\nfocus: false\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\n```\n';
+const INSERT = '```native-search\nprofile: none\nelements: ' + DEFAULT_ELEMENTS.map(option => option.name).join(', ') + '\ntext: Search this note\nshort-text: none\ninverted: false\nfocus: false\nhome: https://pedromx.com/home-page\nfavorite: https://pedromx.com/obsidian\n```\n';
 const textCanvases = new WeakMap(), fittedTextNodes = new WeakMap();
 function textMeasure(element, weight, slant) {
   const doc = element.ownerDocument;
@@ -4266,7 +4266,7 @@ const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\n' + PRISME_PROTECT_FIELD + ': true\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
+const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\n' + PRISME_PROTECT_FIELD + ': true\nmenu: true\nhome: https://pedromx.com/home-page\nfavorite: https://pedromx.com/obsidian\nglobal-url: [Prisme](https://pedromx.com/prisme)\naction: configure\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
@@ -5196,7 +5196,7 @@ module.exports = class Prisme extends Plugin {
   async writePrismeFields(block, values) {
     const file = this.app.vault.getAbstractFileByPath(block.path);
     if (!file) throw new Error('Note not found: ' + block.path + '.');
-    this.editedNotes.add(file);
+    this.editedNotes.set(file, new Date());
     await this.app.vault.process(file, text => {
       const current = ProfileSettings.blocks(text, PRISME_LANGUAGE).find(current => current.line === block.line);
       if (current?.source !== block.source) throw new Error('The note ' + file.basename + ' changed while saving. Try again.');
