@@ -17,7 +17,7 @@ The magnifying glass in the ribbon and the command **Insert native search** inse
 ````markdown
 ```native-search
 profile: none
-elements: prisme, home, favorite, daily-note, previous, next, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, file-explorer, search, bookmarks, quick-switcher
+elements: prisme, home, favorite, daily-note, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, previous, next, file-explorer, search, bookmarks, quick-switcher
 text: Search this note
 short-text: none
 inverted: false
@@ -50,7 +50,7 @@ Without any settings, the box behaves like this block:
 
 ````markdown
 ```native-search
-elements: prisme, home, favorite, daily-note, previous, next, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, file-explorer, search, bookmarks, quick-switcher
+elements: prisme, home, favorite, daily-note, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, previous, next, file-explorer, search, bookmarks, quick-switcher
 text: Search this note
 short-text:
 inverted: false
@@ -151,7 +151,7 @@ Clicking the empty space outside the field does not start typing.
 The block inserted by Prisme already comes with these buttons, which also appear when the `elements` field is empty or missing:
 
 ```text
-prisme, home, favorite, daily-note, previous, next, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, file-explorer, search, bookmarks, quick-switcher
+prisme, home, favorite, daily-note, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, previous, next, file-explorer, search, bookmarks, quick-switcher
 ```
 
 `previous` and `next` open the previous and the next note of the folder, or of the neighboring folder at the same level when the current one ends, at the same scroll height where you were. The folders in the vault root are not connected to each other.
@@ -189,7 +189,7 @@ The behavior follows the Transparent Clock. A name identifies a block as a model
 ````markdown
 ```native-search
 text: Search in this note
-elements: prisme, home, favorite, daily-note, previous, next, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, file-explorer, search, bookmarks, quick-switcher
+elements: prisme, home, favorite, daily-note, h2, h3, h4, h5, tags, internal-link, external-link, attachments, settings, sidebar, previous, next, file-explorer, search, bookmarks, quick-switcher
 home: [[Home]]
 favorite: [[My Note]]
 profile: main
