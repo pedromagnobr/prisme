@@ -4266,7 +4266,7 @@ const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\n' + PRISME_PROTECT_FIELD + ': true\nmenu: true\nhome: https://pedromx.com/home-page\nfavorite: https://pedromx.com/obsidian\nglobal-url: [Prisme](https://pedromx.com/prisme)\naction: configure\n```\n';
+const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\n' + PRISME_PROTECT_FIELD + ': true\nmenu: true\nhome: https://pedromx.com/home-page\nfavorite: https://pedromx.com/obsidian\nglobal-url: https://pedromx.com\naction: configure\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
@@ -4281,6 +4281,8 @@ const PRISME_DESTINATION_COMMANDS = [
 ];
 const PRISME_LINKS = new Map(PRISME_DESTINATION_COMMANDS.map(destination => [destination.field.replace(/^n(?=\d)/, 'note').replace(/^u(?=\d)/, 'url'), destination]));
 const POSITION_COMMAND = 'Position at start of note';
+const COPY_TOGGLE = 'Toggle copiers';
+const POSITION_TOGGLE = 'Toggle positioning';
 const POSITION_LABELS = { 0: POSITION_COMMAND, 9: 'Position at end of note', 1: 'Position at first heading 1', 10: 'Position at last heading 1', 999: 'Positioning off' };
 const POSITION_STATES = { setup: { label: 'Set up positioning', icon: 'mouse-pointer-2' }, invalid: { label: 'Invalid position', icon: 'ban' } };
 const COPY_LABELS = { 1: 'Showing copiers', 2: 'Copiers always visible', 0: 'Hiding copiers' };
@@ -4541,8 +4543,8 @@ class ElementControls extends ElementComponent {
     this.copyRibbon = this.plugin.addRibbonIcon(COPY_ICONS[1], COPY_LABELS[1], () => this.plugin.changePrismeControl(PRISME_COPY_FIELD));
     this.positionRibbon = this.plugin.addRibbonIcon('mouse-pointer-2', POSITION_COMMAND, () => this.plugin.changePrismeControl(PRISME_POSITION_FIELD));
     this.updateRibbon(this.copyRibbon, this.copyLabel()); this.updateRibbon(this.positionRibbon, this.positionLabel());
-    this.plugin.addCommand({ id: 'toggle-copiers', name: 'Show or hide copiers', icon: 'copy', callback: () => this.plugin.changePrismeControl(PRISME_COPY_FIELD) });
-    this.plugin.addCommand({ id: 'toggle-positioning', name: POSITION_COMMAND, icon: 'mouse-pointer-2', callback: () => this.plugin.changePrismeControl(PRISME_POSITION_FIELD) });
+    this.plugin.addCommand({ id: 'toggle-copiers', name: COPY_TOGGLE, icon: 'copy', callback: () => this.plugin.changePrismeControl(PRISME_COPY_FIELD) });
+    this.plugin.addCommand({ id: 'toggle-positioning', name: POSITION_TOGGLE, icon: 'mouse-pointer-2', callback: () => this.plugin.changePrismeControl(PRISME_POSITION_FIELD) });
     this.registerEvent(this.app.workspace.on('file-open', () => { this.sync(); this.enter(true); }));
     for (const event of ['active-leaf-change', 'layout-change']) this.registerEvent(this.app.workspace.on(event, () => { this.sync(); this.enter(); }));
     this.registerEvent(this.app.vault.on('modify', () => this.hideAll()));
@@ -4694,7 +4696,7 @@ class ElementControls extends ElementComponent {
         continue;
       }
       const opensPrisme = matches('run', PRISME_OPEN_COMMAND, pageLabel, this.plugin.prismeVersionLabel, 'Prisme');
-      const label = matches('toggle-positioning', ...POSITION_TITLES) ? this.positionLabel() : matches('toggle-copiers', 'Show or hide copiers', ...COPY_TITLES) ? this.copyLabel() : opensPrisme ? this.plugin.manifest.name + ': ' + PRISME_OPEN_COMMAND : null;
+      const label = matches('toggle-positioning', POSITION_TOGGLE, ...POSITION_TITLES) ? this.positionLabel() : matches('toggle-copiers', COPY_TOGGLE, ...COPY_TITLES) ? this.copyLabel() : opensPrisme ? this.plugin.manifest.name + ': ' + PRISME_OPEN_COMMAND : null;
       if (!label) continue;
       if (opensPrisme) this.plugin.paintPageButton(button);
       if (title !== label) button.setAttribute('aria-label', label);
@@ -5807,7 +5809,7 @@ module.exports = class Prisme extends Plugin {
     const root = this.app.setting?.modalEl || this.app.setting?.containerEl;
     if (!root?.querySelectorAll) return;
     const [home, favorite, ...others] = PRISME_DESTINATION_COMMANDS.map(({ name }) => name);
-    const names = [PRISME_OPEN_COMMAND, home, 'Insert welcome', 'Insert transparent clock', 'Insert native search', 'Show or hide copiers', POSITION_COMMAND, ...FOLDER_STEPS.map(step => step.label), favorite, PRISME_ACCESS_COMMAND, ...others];
+    const names = [PRISME_OPEN_COMMAND, home, 'Insert welcome', 'Insert transparent clock', 'Insert native search', COPY_TOGGLE, POSITION_TOGGLE, ...FOLDER_STEPS.map(step => step.label), favorite, PRISME_ACCESS_COMMAND, ...others];
     const ranks = new Map(names.map((name, index) => [this.manifest.name + ': ' + name, index]));
     const reorder = () => {
       const groups = new Map();
