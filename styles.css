@@ -340,6 +340,7 @@ body.prisme-elements .prisme-search-box .markdown-embed .markdown-embed-content:
 body.prisme-elements .prisme-search-box .markdown-embed .markdown-preview-view:not(.prisme-search-native-editor, .prisme-search-native-editor *) { height: auto !important; max-height: none !important; overflow: visible !important; }
 
 .prisme-clock.prisme-clock-no-lines hr.prisme-clock-divider { visibility: hidden; margin-block: 12px; }
+.cm-embed-block:has(.prisme-welcome-mini-settling, .prisme-welcome-phrase .prisme-search-box) + .cm-embed-block .prisme-clock, .el-pre:has(.prisme-welcome-mini-settling, .prisme-welcome-phrase .prisme-search-box) + .el-pre .prisme-clock { padding-top: 12px; }
 
 .prisme-search-remote-embed.prisme-search-heading-search, .prisme-search-search-heading > .prisme-search-remote-embed { display: inline-block; width: 100%; max-width: 100%; vertical-align: middle; }
 .prisme-search-heading-search .prisme-search-box, .prisme-search-search-heading > .prisme-search-remote-embed .prisme-search-box { margin-block: 0; }
