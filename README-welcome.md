@@ -29,7 +29,7 @@ left-png: none
 ```
 ````
 
-The block renders in reading view, in Live Preview with the cursor outside it and in the results of Native search that preserve this block. To edit the settings, first turn off [element protection](README.md#element-protection).
+The block renders in reading view, in Live Preview with the cursor outside it and in the results of Native search that preserve this block. If it is [locked](README.md#lock), unlock it before editing the settings.
 
 ## Fields
 
