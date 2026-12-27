@@ -12,7 +12,7 @@ icon: sun
 text: **Welcome**
 short-text: none
 inset: 0
-scale: 150%-125%
+scale: 175%-150%
 calendar: none
 arrows: true
 right-png: none
@@ -52,7 +52,7 @@ text: **Welcome** to my vault
 short-text: **Welcome**
 icon: sun
 inset: 0-3
-scale: 150%-125%
+scale: 175%-150%
 arrows: true
 ```
 

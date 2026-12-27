@@ -80,7 +80,7 @@ prisme: true
 ```prisme
 profile: none
 inset: 0
-scale: 150%-125%
+scale: 175%-150%
 calendar: none
 properties: tags, created, modified, copy, position
 tags: draft
@@ -123,7 +123,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 
 - `profile`: copies the configuration of [another Prisme element](#prisme-element-profile). The default is `none`.
 - `inset`: `0` to `3`, or a pair such as `0-3`. Moves the buttons closer to the icon. On desktop, `0` and `1` give the same position. The default is `0`.
-- `scale`: `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `150%-125%`. Sets the size of the icon. The default is `150%-125%`.
+- `scale`: `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `175%-150%`. Sets the size of the icon. The default is `175%-150%`.
 - `calendar`: the date shown above the icon, as in [Welcome](README-welcome.md#calendar). Use `today` for the current day or the name of a date property of the note, such as `created` or `modified`. With `none`, empty or without the field, nothing appears.
 - `properties`: the list of what every new note receives: `tags`, `created`, `modified`, `copy` and `position`, separated by commas, or `none`. Without the field, nothing is added. See [Properties in new notes](#properties-in-new-notes).
 - `tags`: the tag, without spaces, used in new notes when `tags` is in `properties`, such as `project` or `project/idea`. With `none`, empty or without the field, no tag is added.

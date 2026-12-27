@@ -3252,7 +3252,7 @@ const module = { exports: {} }; const exports = module.exports;
 const { Plugin, MarkdownView, MarkdownRenderChild, MarkdownRenderer, Component, Notice, getIcon } = require('obsidian');
 
 const LANGUAGE = 'welcome';
-const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-text: none\ninset: 0\nscale: 150%-125%\ncalendar: none\narrows: true\nright-png: none\nleft-png: none\n```\n';
+const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-text: none\ninset: 0\nscale: 175%-150%\ncalendar: none\narrows: true\nright-png: none\nleft-png: none\n```\n';
 const NATIVE_ICONS = {
   reading: ['book-open'], editing: ['pencil'], note: ['file-text'], vault: ['vault'], clock: ['clock'],
   ...Object.fromEntries(Object.entries(SearchPlugin.nativeTools.icons).filter(([name]) => !/^[nu][1-6]$/.test(name))),
@@ -3307,7 +3307,7 @@ function options(source, configPath = '') {
   const shortSearch = searchLabel === null ? '' : ProfileSettings.shortText(searchLabel || 'Search', alternativeLabel ?? alternative);
   const shortPhrase = searchLabel === null && ProfileSettings.shortText(plainText(welcomeText), plainText(alternative)) ? alternative : '';
   if (shortPhrase) SearchPlugin.nativeTools.welcomePhrase(shortPhrase);
-  const scaleText = raw.scale ?? '150%-125%';
+  const scaleText = raw.scale ?? '175%-150%';
   const scales = /^(100|125|150|175|200)%(?:-(100|125|150|175|200)%)?$/.exec(scaleText);
   if (!scales) throw Error('Use scale with values of 100%, 125%, 150%, 175% or 200%, such as 200%-150%.');
   const scale = Number(scales[1]);
@@ -3964,7 +3964,7 @@ const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 150%-125%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
+const prismePageSource = ({ copy, position }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\nmenu: true\nhome: [Prisme](https://github.com/pedromagnobr/prisme)\nfavorite: [Pedro Azevedo](https://pedromx.com)\nglobal-url: https://community.obsidian.md/plugins/prisme\naction: configure\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
