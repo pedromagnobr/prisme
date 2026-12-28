@@ -81,7 +81,7 @@ text: Open [Obsidian](https://obsidian.md)
 text: See [[Attachments/manual.pdf|the manual]]
 ```
 
-Each line is an alternative. A line of the block that starts with `#` is ignored, like a comment. The links are clickable and follow Obsidian's native behavior. The phrase does not expand notes or attachments: `![[...]]` and `![...](...)` are converted into links without the `!`. Any other formatting is shown as text: color, HTML, highlight, code, math, headings, lists, quotes, tables, tags, comments and footnotes. There are no hints when you hover over the element or the links.
+Each line is an alternative. When the field shows text instead of a search, the text sits closer to the icon and the element is shorter. A line of the block that starts with `#` is ignored, like a comment. The links are clickable and follow Obsidian's native behavior. The phrase does not expand notes or attachments: `![[...]]` and `![...](...)` are converted into links without the `!`. Any other formatting is shown as text: color, HTML, highlight, code, math, headings, lists, quotes, tables, tags, comments and footnotes. There are no hints when you hover over the element or the links.
 
 ## Short text
 
@@ -109,7 +109,7 @@ text: !((Summary##internal-link))
 With a phrase set, the arrows **Previous note** and **Next note** appear, opening the previous and the next note. The `arrows` field sets the order:
 
 - `hierarchy`: alphabetical order of the folder. At the end or the start of the folder, they continue to the next or previous folder at the same level, skipping those without notes. The folders in the vault root are not connected to each other.
-- `created`, `modified` or the name of any other date or date and time property: order of that date, only with the notes of the same folder. The left arrow leads to the older one and the right arrow to the newer one. At the end of the folder, they stop. Notes without the property, or with a value that is not a date, are left out. `created` and the old name `date` are equivalent.
+- `created`, `modified` or the name of any other date or date and time property: order of that date, only with the notes of the same folder. The left arrow leads to the older one and the right arrow to the newer one. At the end of the folder, they stop. Notes without the property, or with a value that is not a date, are left out.
 - `none`: the arrows do not appear, and their space is free for the phrase or the search.
 
 The date order is set when you open the note and kept while you follow the arrows, even if you edit the notes along the way. If the open note does not have the property or a date in it, the element shows **Property not found. Select hierarchy, none or a date or date and time property.** The old values `true` and `false` are no longer accepted and show the same message: replace them with `hierarchy` and `none`. With a profile, the field comes from the model, but the property read is the one of the note where the element is. The Previous note and Next note commands and buttons always follow the hierarchy.
@@ -121,7 +121,7 @@ When you click the arrows, the next note opens at the same scroll height where y
 The `calendar` field sets the date that appears above the icon:
 
 - `today`: the current day, which changes by itself at midnight. The note does not need any property.
-- `created`, `modified` or the name of any other date property: the day in that property of the note where the element is. `created` and the old name `date` are equivalent: if the note has only one of them, that one applies.
+- `created`, `modified` or the name of any other date property: the day in that property of the note where the element is.
 - `none`: nothing appears.
 
 The date appears like this:
@@ -131,8 +131,6 @@ Dec 23 · Wednesday
 ```
 
 The text appears in bold. The dot that separates the date from the weekday stays in the center, aligned with the icon. The size follows `scale`, including the second value of the pair. The distance between the date and the icon is the same as between the icon and the mini search. The property can be of the date or date and time type, and only the day appears. Without the property, or with a value that is not a date, nothing appears. With a profile, the `calendar` field comes from the model, but the property read is always that of the note where the element is.
-
-The old `date` field is still accepted: `date: true` is the same as `calendar: created`, and `date: false`, as `calendar: none`. If both are in the element, `calendar` applies.
 
 To have new notes come with `created` or `modified`, see [Properties in new notes](README.md#properties-in-new-notes).
 
