@@ -79,7 +79,7 @@ position: 0
 prisme: true
 ---
 ```prisme
-profile: none
+lock: false
 inset: 0
 scale: 175%-150%
 calendar: none
@@ -88,11 +88,11 @@ tags: draft
 copy: 1
 position: 0
 corrective-paste: true
-lock: false
+modify-bars: true
 menu: true
 home: https://pedromx.com/home-page
 favorite: https://pedromx.com/obsidian
-global-url: https://pedromx.com
+global-url: [Index](https://pedromx.com/index)
 action: configure
 ```
 ````
@@ -103,7 +103,7 @@ With a marked note, the button shows only **Prisme**, in the accent color.
 
 All of Prisme's configuration lives in this note: there is no settings page and no `data.json`. Whatever you edit in it takes effect immediately. Without a marked note, the defaults apply.
 
-The copier, positioning and lock buttons save to it. If it does not exist, the first click creates it. If it does not have the field, the click adds it as the last line of the element in use. For positioning, that click saves `0`, the start of the note, and takes you to the line of the field, so you can change the value if you want. If the marked note does not have the Prisme element, nothing changes and a notice explains why.
+The copier, positioning and lock buttons save to it. If it does not exist, the first click creates it. If it does not have the field, the click adds it to the element in use: `lock` as the first line, the others as the last. For copiers and positioning, that click saves the default (`copy: 1` or `position: 0`) and takes you to the line of the field, so you can change the value if you want. If the marked note does not have the Prisme element, nothing changes and a notice explains why. When the note is [locked](#lock), only the lock button saves.
 
 If there is already a `Prisme` note in the root without the box checked:
 
@@ -119,11 +119,11 @@ Only one note is in use: the one closest to the vault root. At the same depth, i
 The Prisme element holds the destinations of the shortcuts and shows the Prisme icon and version, with a button on each side. Both buttons can be hidden with `menu: false`:
 
 - **On the left**, it turns the note on or off: it checks or unchecks the `prisme` checkbox of the note where the element is, creating the property if it does not exist. The button follows the property, even when it is changed in another way.
-- **On the right**, it opens the code of the element for editing, with the cursor in the fields. In reading view, the note switches to editing mode. This element is never locked: you can also move the cursor to the block or use source mode.
+- **On the right**, it opens the code of the element for editing, with the cursor in the fields. In reading view, the note switches to editing mode. You can also move the cursor to the block or use source mode. When it is [locked](#lock), only the `lock` field can be changed.
 
 It accepts only these fields, all optional. Any other field shows a notice:
 
-- `profile`: copies the configuration of [another Prisme element](#prisme-element-profile). The default is `none`.
+- `lock`: `true` or `false`. With `true`, it prevents accidental changes in the editor, in this element too. The default is `false`. See [Lock](#lock).
 - `inset`: `0` to `3`, or a pair such as `0-3`. Moves the buttons closer to the icon. On desktop, `0` and `1` give the same position. The default is `0`.
 - `scale`: `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `175%-150%`. Sets the size of the icon. The default is `175%-150%`.
 - `calendar`: the date shown above the icon, as in [Welcome](README-welcome.md#calendar). Use `today` for the current day or the name of a date property of the note, such as `created` or `modified`. With `none`, empty or without the field, nothing appears.
@@ -132,7 +132,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
 - `corrective-paste`: `true` or `false`. With `false`, it turns off [corrective paste](#corrective-paste). The default is `true`.
-- `lock`: `true` or `false`. With `true`, it prevents accidental changes in the editor. The default is `false`. See [Lock](#lock).
+- `modify-bars`: `true` or `false`. With `false`, on desktop, the top bar and the ribbon go back to how they were. The default is `true`. See [Desktop bars](#desktop-bars).
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
 - `action`: what the Prisme button and the **Prisme: Action** command do. The default is `configure`. See [`action` field](#action-field).
@@ -141,30 +141,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 
 If the note has more than one Prisme element, each field uses the first element that has it.
 
-#### Prisme element profile
-
-`profile` works as in the other elements. Give a name to the element that serves as the model, in any note, even one that is not marked. For example, in the note `Summary`:
-
-````markdown
-```prisme
-profile: main
-copy: 2
-position: 10
-properties: created, modified
-```
-````
-
-In the marked note, point to it:
-
-````markdown
-```prisme
-profile: [[Summary]].profile.main
-copy: 1
-position: 0
-```
-````
-
-A valid profile copies the whole configuration of the model, and the copier, positioning and lock buttons start saving to the model. If the reference does not exist or is invalid, the element's own fields apply. You can also use the line where the model starts, such as `[[Summary]].line.13`, as long as it has a `profile`. `[[Summary]]` alone is invalid and shows a notice. Names are case-sensitive and use `_` instead of spaces.
+Up to version 3.8.1, this element also accepted `profile`. An old `profile: none` line, or one with a name, is ignored. If it points to another element, a notice asks you to copy the fields of the model and delete the line.
 
 ### Properties in new notes
 
@@ -255,7 +232,24 @@ You can also trigger the shortcuts from outside Obsidian, such as from a website
 
 To choose the vault, add `vault` with its name: `obsidian://prisme?vault=My%20vault` or `obsidian://prisme?vault=My%20vault&note1`. Replace the spaces in the name with `%20`. Prisme must be enabled in that vault. The old link `?run` still works.
 
+### Desktop bars
+
+On desktop, Prisme arranges the two bars on the left:
+
+- **Top bar**, in the row of tabs of the left sidebar: Prisme, Today's note, Previous note, Next note, Bookmarks and Search.
+- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert native search, Insert welcome, Insert transparent clock, copiers, positioning, lock and File explorer. The other Obsidian and plugin buttons come after them.
+
+This order is applied once, also for people who already used Prisme. After that, your own order applies: drag the buttons and tabs wherever you want within each bar. The order is kept in Obsidian, on each device, outside the Prisme note and without a `data.json`.
+
+The file explorer opens from its ribbon button, even with the sidebar collapsed, and its tab leaves the top bar. If you hide that button or the whole ribbon, the tab comes back. Prisme, Previous note, Next note and the daily note are hidden in the ribbon, because they are in the top bar. To show them in both, right-click an empty space in the ribbon.
+
+With the left sidebar collapsed, Obsidian hides the top bar too. Hotkeys and commands still work.
+
+To go back to the previous bars, set `modify-bars: false` in the Prisme element of the [Prisme note](#prisme-note). Your previous button order returns, and the order of the new bars is kept for when you turn it on again. Nothing changes on phones and tablets.
+
 ### Ribbon buttons
+
+This section applies to phones, tablets and desktop with `modify-bars: false`.
 
 The first time, the Prisme buttons are placed at the top of the ribbon, in this order: Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Previous note and Next note. After that, your own order applies. Updating the plugin does not move the buttons.
 
@@ -286,6 +280,7 @@ The copier button in the ribbon cycles through three options and saves the choic
 | Showing copiers | `1` or `10` | They appear when you hover over the heading |
 | Copiers always visible | `2` or `20` | They are always visible in the headings |
 | Hiding copiers | `0` | They do not appear |
+| Set up copiers | Without the note, without the field or empty | The click creates what is missing, with `copy: 1`, and takes you to the line of the field |
 
 With `10` in the field, the button goes to `20` and then to `0`. From `0`, it always returns to `1`.
 
@@ -330,7 +325,7 @@ It does not act inside tables. If the keyboard is still underlining the word you
 
 ### Lock
 
-The padlock button in the ribbon locks or unlocks. Locking prevents accidental changes to Welcome, the Transparent clock and Native search. The button saves the choice in the `lock` field of the [Prisme note](#prisme-note):
+The padlock button in the ribbon locks or unlocks. Locking prevents accidental changes to Welcome, the Transparent clock, Native search and the Prisme element. The button saves the choice in the `lock` field of the [Prisme note](#prisme-note):
 
 | Button | `lock` | What it does |
 | --- | --- | --- |
@@ -339,12 +334,13 @@ The padlock button in the ribbon locks or unlocks. Locking prevents accidental c
 
 The button also follows what you change directly in the note. The **Prisme: Lock/Unlock** command does the same and accepts a hotkey. When locked:
 
-- The cursor passes over the element without opening the code.
+- The cursor passes over the element without opening the code. In the Prisme element it goes in, but only the value of the `lock` field can be changed.
 - Deleting, cutting, pasting over, moving lines and replacing do not change the element. If the selection has text and elements, only the text changes.
 - In source mode, you can see and copy the code, but not edit it.
+- The copier and positioning buttons and commands and the button that unmarks the note change nothing, and a notice explains that it is locked.
 - An element you are typing or have just pasted stays free until the cursor leaves it.
 
-When a change is prevented, a notice explains how to unlock: click the **Locked** button or use `lock: false`. The Prisme element is the only one that is always free.
+When a change is prevented, a notice explains how to unlock: click the **Locked** button or use `lock: false`.
 
 The old name of the field, `protect-elements`, is still accepted. If both are in the element, `lock` applies. The button replaces the old name with the new one when it saves.
 
