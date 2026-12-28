@@ -4231,6 +4231,10 @@ return pe;
 const { Component: ElementComponent, MarkdownRenderChild: ElementRenderChild, MarkdownView: ElementMarkdownView, Notice: ElementNotice, setIcon: elementIcon, setTooltip: elementTooltip, MarkdownRenderer: ElementRenderer } = require('obsidian');
 const ELEMENT_COPY_SETTINGS = Object.freeze({ displayAlways: false, displayOnHover: true, displayTitle: true, displayH1: true, displayH2: true, displayH3: true, displayH4: true, displayH5: true, displayH6: true, displayInLivePreview: true, displayInSourceMode: true, displayInReadingMode: true, excludeSubsections: true, includeSectionHeading: false, stripComments: true, stripLinks: false, stripMetadata: false, stripModifiedEmpty: false, stripTagLines: false });
 const PRISME_OPEN_COMMAND = 'Action';
+const BARS_EXPLORER = 'File explorer';
+const BARS_STEPS = ['previous', 'next'];
+const BARS_TAB = 'tab';
+const BARS_DRAG = 5;
 const PRISME_ACCESS_COMMAND = 'Open global URL';
 const PRISME_ACCESS_ICON = 'square-arrow-out-up-left';
 const PRISME_LANGUAGE = 'prisme';
@@ -4250,6 +4254,7 @@ const PRISME_NOTE_PROPERTIES = [PRISME_TAG_FIELD, PRISME_DATE_FIELD, PRISME_MODI
 const PRISME_TAG_VALUE = /^(?!\d+$)[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~[\]\\\s]+$/;
 const PRISME_PASTE_FIELD = 'corrective-paste';
 const PRISME_OLD_PASTE_FIELD = 'paste';
+const PRISME_BARS_FIELD = 'modify-bars';
 const PRISME_LOCK_FIELD = 'lock';
 const PRISME_OLD_LOCK_FIELD = 'protect-elements';
 const PRISME_LOCK_NOTICE = 10000;
@@ -4263,12 +4268,12 @@ const PRISME_MODIFIED_RETRY = 250;
 const PRISME_MODIFIED_SAVE = 5000;
 const PRISME_CURSOR_WAIT = 3000;
 const PRISME_MOMENT_VALUE = /^(?:null|~|\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)$/i;
-const PRISME_BLOCK_FIELDS = ['profile', ...PRISME_LAYOUT_FIELDS, PRISME_PROPERTIES_FIELD, PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_PASTE_FIELD, PRISME_LOCK_FIELD, PRISME_MENU_FIELD, ...PRISME_FIELDS, 'action'];
+const PRISME_BLOCK_FIELDS = ['profile', ...PRISME_LAYOUT_FIELDS, PRISME_PROPERTIES_FIELD, PRISME_TAG_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_PASTE_FIELD, PRISME_BARS_FIELD, PRISME_LOCK_FIELD, PRISME_MENU_FIELD, ...PRISME_FIELDS, 'action'];
 const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ [PRISME_COPY_FIELD]: copy, [PRISME_POSITION_FIELD]: position, [PRISME_LOCK_FIELD]: lock }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\n' + PRISME_LOCK_FIELD + ': ' + lock + '\nmenu: true\nhome: https://pedromx.com/home-page\nfavorite: https://pedromx.com/obsidian\nglobal-url: https://pedromx.com\naction: configure\n```\n';
+const prismePageSource = ({ [PRISME_COPY_FIELD]: copy, [PRISME_POSITION_FIELD]: position, [PRISME_LOCK_FIELD]: lock }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\nprofile: none\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\n' + PRISME_BARS_FIELD + ': true\n' + PRISME_LOCK_FIELD + ': ' + lock + '\nmenu: true\nhome: https://pedromx.com/home-page\nfavorite: https://pedromx.com/obsidian\nglobal-url: https://pedromx.com\naction: configure\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
@@ -4349,6 +4354,7 @@ function prismeOptions(source, configPath = '') {
   if (tag && !PRISME_TAG_VALUE.test(tag)) throw Error('Use a valid tag without spaces in tags, such as project or project/idea, or none.');
   notePropertyNames(fields[PRISME_PROPERTIES_FIELD]);
   if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? fields[PRISME_OLD_PASTE_FIELD] ?? 'true').toLowerCase())) throw Error('Use corrective-paste: true or corrective-paste: false.');
+  if (!['true', 'false'].includes((fields[PRISME_BARS_FIELD] ?? 'true').toLowerCase())) throw Error('Use modify-bars: true or modify-bars: false.');
   if (!['true', 'false'].includes((fields[PRISME_LOCK_FIELD] ?? fields[PRISME_OLD_LOCK_FIELD] ?? 'false').toLowerCase())) throw Error('Use lock: true or lock: false.');
   const menu = (fields[PRISME_MENU_FIELD] ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(menu)) throw Error('Use menu: true or menu: false.');
@@ -5126,6 +5132,223 @@ class ElementControls extends ElementComponent {
   onunload() { this.running = false; this.cancelPosition(); this.hideAll(); this.copiers.clear(); this.documents.clear(); this.app.mobileNavbar?.ribbonMenuItemEl?.classList.remove('prisme-position-ribbon'); }
 }
 
+class ElementBars {
+  constructor(plugin) {
+    this.plugin = plugin; this.app = plugin.app;
+    this.active = plugin.readBarsStorage('state') !== 'false';
+    this.moved = new Set();
+  }
+  start() {
+    this.ready = true;
+    if (this.active) this.show();
+    this.plugin.initializeRibbon();
+    this.plugin.registerEvent(this.app.workspace.on('layout-change', () => this.arrange()));
+  }
+  setActive(active) {
+    if (active === this.active) return;
+    this.plugin.writeBarsStorage('state', active ? null : 'false');
+    if (!this.ready) { this.active = active; return; }
+    this.plugin.rememberRibbon?.(); this.plugin.rememberRibbon = null;
+    if (active) { this.active = true; this.show(); }
+    else { this.hide(); this.active = false; }
+    this.plugin.initializeRibbon();
+    this.syncExplorer();
+    this.plugin.updateNavigation();
+  }
+  nativeItems() {
+    const { plugin } = this, items = this.app.workspace.leftRibbon?.items || [];
+    return [...[plugin.pageRibbon, plugin.backRibbon, plugin.advanceRibbon].map(button => items.find(item => item.buttonEl === button)), plugin.dailyRibbon()].filter(Boolean);
+  }
+  show() {
+    const { plugin } = this;
+    if (!plugin.readBarsStorage('previous')) plugin.writeBarsStorage('previous', Object.fromEntries(this.nativeItems().map(item => [item.id, !!item.hidden])));
+    this.explorerRibbon = plugin.addRibbonIcon('folder-closed', BARS_EXPLORER, () => this.open('explorer'));
+    this.buttons = new Map([
+      ['prisme', this.button('pyramid', () => plugin.runPrismePage())],
+      ['daily-note', this.button('calendar-days', () => this.open('daily'), "Today's note")],
+      ...FOLDER_STEPS.map((step, index) => {
+        const button = this.button(step.icon, () => { clickFolderStep(button, index); return plugin.openFolderStep(index, button.ownerDocument); }, step.label);
+        setFolderNavigationState(button, index, false);
+        return [BARS_STEPS[index], button];
+      })
+    ]);
+    this.syncPage();
+    this.arrange();
+    this.orderTabs();
+    plugin.updateNavigation();
+  }
+  restoreNative(items) {
+    const previous = this.plugin.readBarsStorage('previous') || {};
+    for (const item of items) item.hidden = !!previous[item.id];
+    this.app.workspace.leftRibbon?.onChange?.(true);
+  }
+  hide() {
+    if (!this.active) return;
+    this.restoreNative(this.nativeItems());
+    this.plugin.writeBarsStorage('previous', null);
+    this.clear();
+    const ribbon = this.app.workspace.leftRibbon, item = ribbon?.items?.find(item => item.buttonEl === this.explorerRibbon);
+    if (item) ribbon.removeRibbonAction?.(item.id);
+    this.explorerRibbon?.remove(); this.explorerRibbon = null;
+  }
+  unload() {
+    this.plugin.rememberRibbon = null;
+    if (!this.active || !this.buttons) return;
+    const daily = this.plugin.dailyRibbon();
+    if (daily) this.restoreNative([daily]);
+    this.clear();
+    this.active = false;
+  }
+  clear() {
+    this.stopDrag?.();
+    for (const button of this.buttons?.values() || []) button.remove();
+    this.buttons = null;
+    for (const header of this.moved) header.style.order = '';
+    this.moved.clear();
+    this.host?.classList.remove('prisme-bars', 'prisme-bars-explorer');
+    this.releaseHost?.(); this.host = null;
+  }
+  async open(action) {
+    try { await SearchPlugin.nativeTools.openAction(this.app, action); }
+    catch (error) { new ElementNotice('Prisme: ' + error.message); }
+  }
+  button(icon, run, label = '') {
+    const button = createDiv({ cls: 'clickable-icon prisme-bar-action' });
+    require('obsidian').setIcon(button, icon);
+    if (label) this.label(button, label);
+    button.addEventListener('click', () => { if (this.dropped !== button) run(); });
+    button.addEventListener('pointerdown', event => this.drag(event, button));
+    return button;
+  }
+  label(button, label) {
+    if (button.getAttribute('aria-label') === label) return;
+    button.setAttribute('aria-label', label);
+    elementTooltip?.(button, label, { placement: 'bottom' });
+  }
+  syncPage() {
+    const button = this.buttons?.get('prisme');
+    if (!button) return;
+    this.label(button, this.plugin.prismePage ? 'Prisme' : this.plugin.prismeVersionLabel);
+    this.plugin.paintPageButton(button);
+  }
+  group() {
+    const group = this.app.workspace.leftSplit?.children?.[0];
+    return group?.tabHeaderContainerEl && Array.isArray(group.children) ? group : null;
+  }
+  explorerMoved() {
+    const item = this.app.workspace.leftRibbon?.items?.find(item => item.buttonEl && item.buttonEl === this.explorerRibbon);
+    return !!item && !item.hidden && this.app.vault.getConfig?.('showRibbon') !== false;
+  }
+  syncExplorer() {
+    if (this.host && this.host.classList.contains('prisme-bars-explorer') !== this.explorerMoved()) this.arrange();
+  }
+  sequence() {
+    const saved = this.plugin.readBarsStorage('order'), names = [...this.buttons.keys()];
+    const order = Array.isArray(saved) ? saved.filter((name, index) => name === BARS_TAB || names.includes(name) && saved.indexOf(name) === index) : [];
+    return [...names.filter(name => !order.includes(name)), ...order];
+  }
+  arrange(sequence = this.buttons && this.sequence()) {
+    if (!this.active || !this.buttons) return;
+    const group = this.group();
+    if (!group) return;
+    const host = group.tabHeaderContainerEl, moved = this.explorerMoved();
+    if (this.host !== host) {
+      this.host?.classList.remove('prisme-bars', 'prisme-bars-explorer');
+      this.releaseHost?.();
+      this.host = host;
+      this.watchTabs(host);
+    }
+    host.classList.add('prisme-bars');
+    host.classList.toggle('prisme-bars-explorer', moved);
+    for (const button of this.buttons.values()) if (button.parentElement !== host) host.append(button);
+    const all = group.children.map(leaf => leaf.tabHeaderEl).filter(Boolean);
+    const tabs = all.filter(header => !moved || header.getAttribute('data-type') !== 'file-explorer');
+    for (const header of this.moved) if (!all.includes(header)) { header.style.order = ''; this.moved.delete(header); }
+    this.shown = [];
+    for (const name of sequence) {
+      const element = name === BARS_TAB ? tabs.shift() : this.buttons.get(name);
+      if (element) this.shown.push([name, element]);
+    }
+    this.shown.push(...tabs.map(header => [BARS_TAB, header]));
+    this.shown.forEach(([name, element], index) => {
+      if (name === BARS_TAB) this.moved.add(element);
+      if (element.style.order !== String(index + 1)) element.style.order = String(index + 1);
+    });
+  }
+  orderTabs() {
+    const group = this.group();
+    if (!group || this.plugin.readBarsStorage('tabs')) return;
+    const place = type => group.children.findIndex(leaf => leaf.view?.getViewType?.() === type);
+    const search = place('search'), bookmarks = place('bookmarks');
+    if (search < 0 || bookmarks < 0) return;
+    if (search < bookmarks && typeof group.updateTabDisplay === 'function') {
+      const current = group.children[group.currentTab];
+      group.children.splice(search, 0, group.children.splice(bookmarks, 1)[0]);
+      group.currentTab = group.children.indexOf(current);
+      group.updateTabDisplay();
+      this.app.workspace.requestSaveLayout?.();
+      this.arrange();
+    }
+    this.plugin.writeBarsStorage('tabs', true);
+  }
+  moveTo(element, name, x) {
+    const others = this.shown.filter(([, other]) => other !== element);
+    const index = others.filter(([, other]) => { const { left, width } = other.getBoundingClientRect(); return left + width / 2 < x; }).length;
+    const names = others.map(([other]) => other);
+    names.splice(index, 0, name);
+    return names;
+  }
+  save(sequence) {
+    this.plugin.writeBarsStorage('order', sequence);
+    this.arrange();
+  }
+  watchTabs(host) {
+    let tab = null;
+    const start = event => { tab = event.target.closest?.('.workspace-tab-header'); };
+    const end = () => { tab = null; };
+    const drop = event => {
+      if (!tab || !this.shown.some(([, element]) => element === tab)) return;
+      const sequence = this.moveTo(tab, BARS_TAB, event.clientX);
+      tab = null;
+      host.win.setTimeout(() => { if (this.host === host) this.save(sequence); }, 0);
+    };
+    const events = { dragstart: start, dragend: end, drop };
+    for (const [name, listener] of Object.entries(events)) host.addEventListener(name, listener, true);
+    this.releaseHost = () => { for (const [name, listener] of Object.entries(events)) host.removeEventListener(name, listener, true); };
+  }
+  drag(event, button) {
+    this.dropped = null;
+    if (event.button !== 0) return;
+    const name = [...this.buttons.entries()].find(([, other]) => other === button)[0];
+    const { win } = button, start = event.clientX;
+    let sequence = null;
+    const move = event => {
+      if (!sequence && Math.abs(event.clientX - start) < BARS_DRAG) return;
+      if (!sequence) button.classList.add('prisme-bar-dragging');
+      sequence = this.moveTo(button, name, event.clientX);
+      this.arrange(sequence);
+    };
+    const stop = save => {
+      win.removeEventListener('pointermove', move);
+      win.removeEventListener('pointerup', up);
+      win.removeEventListener('pointercancel', cancel);
+      win.removeEventListener('keydown', key, true);
+      button.classList.remove('prisme-bar-dragging');
+      this.stopDrag = null;
+      if (!sequence) return;
+      this.dropped = button;
+      win.setTimeout(() => { if (this.dropped === button) this.dropped = null; }, 0);
+      if (save) this.save(sequence); else this.arrange();
+    };
+    const up = () => stop(true), cancel = () => stop(false);
+    const key = event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); stop(false); } };
+    this.stopDrag = cancel;
+    win.addEventListener('pointermove', move);
+    win.addEventListener('pointerup', up);
+    win.addEventListener('pointercancel', cancel);
+    win.addEventListener('keydown', key, true);
+  }
+}
 module.exports = class Prisme extends Plugin {
   schedulePrismePage() {
     clearTimeout(this.prismePageTimer);
@@ -5152,6 +5375,7 @@ module.exports = class Prisme extends Plugin {
     const [page = null, ...ignored] = candidates;
     this.prismePage = page; this.ignoredPages = ignored;
     this.setRibbonLabel(this.pageRibbon, page ? 'Prisme' : this.prismeVersionLabel);
+    this.bars?.syncPage();
     this.syncPrismeConflict();
     this.updateAccessRibbon();
     this.refreshPrismeConfig();
@@ -5163,6 +5387,7 @@ module.exports = class Prisme extends Plugin {
   }
   syncPrismeConflict() {
     if (this.pageRibbon) this.paintPageButton(this.pageRibbon);
+    this.bars?.syncPage();
     for (const doc of this.controls?.documents?.keys() || []) this.controls.updateMobileRibbon(doc.body);
     for (const element of this.welcome?.elements || []) element.syncConflict?.();
     if (!this.conflictReady) return;
@@ -5205,6 +5430,8 @@ module.exports = class Prisme extends Plugin {
     }
     const paste = blocks.flatMap(({ source }) => [PRISME_PASTE_FIELD, PRISME_OLD_PASTE_FIELD].map(field => { const line = prismeLine(source, field); return line && { line, field }; })).find(Boolean);
     config[PRISME_PASTE_FIELD] = !paste || (prismeValue(paste.line, paste.field) || '').toLowerCase() !== 'false';
+    const bars = blocks.map(({ source }) => prismeLine(source, PRISME_BARS_FIELD)).find(Boolean);
+    config[PRISME_BARS_FIELD] = !bars || (prismeValue(bars, PRISME_BARS_FIELD) || '').toLowerCase() !== 'false';
     return config;
   }
   async refreshPrismeConfig(clicked = false) {
@@ -5214,6 +5441,7 @@ module.exports = class Prisme extends Plugin {
       if (this.configRequest !== request) return;
       this.configPaths = config.paths;
       this.controls?.applyConfig(config, clicked);
+      if (config.page || this.conflictReady) this.bars?.setActive(config[PRISME_BARS_FIELD]);
     } catch (_) {}
   }
   async readSavedNote(file) {
@@ -5708,7 +5936,7 @@ module.exports = class Prisme extends Plugin {
     return !!(beta && beta._loaded !== false || manager?.enabledPlugins?.has?.('prisme-beta'));
   }
   ribbonStorageKey(name = 'order') {
-    return this.manifest.id + (require('obsidian').Platform?.isMobile ? ':mobile-ribbon-' : ':ribbon-') + name;
+    return this.manifest.id + (require('obsidian').Platform?.isMobile ? ':mobile-ribbon-' : this.bars?.active ? ':bars-ribbon-' : ':ribbon-') + name;
   }
   async loadRibbonOrder() {
     const mobile = !!require('obsidian').Platform?.isMobile;
@@ -5717,6 +5945,7 @@ module.exports = class Prisme extends Plugin {
     let order;
     try { order = this.app.loadLocalStorage?.(this.ribbonStorageKey()); } catch (_) {}
     if (known(order)) return order;
+    if (this.readBarsStorage('previous')) return null;
     try {
       const layout = JSON.parse(await this.app.vault.adapter.read(this.app.vault.configDir + (mobile ? '/workspace-mobile.json' : '/workspace.json')));
       order = Object.keys(layout['left-ribbon']?.hiddenItems || {});
@@ -5755,14 +5984,29 @@ module.exports = class Prisme extends Plugin {
     }
     if (changed) this.app.workspace.requestSaveLayout?.();
   }
+  readBarsStorage(name) {
+    try { return this.app.loadLocalStorage?.(this.manifest.id + ':bars-' + name); } catch (_) {}
+  }
+  writeBarsStorage(name, value) {
+    try { this.app.saveLocalStorage?.(this.manifest.id + ':bars-' + name, value); } catch (_) {}
+  }
+  dailyRibbon() {
+    return this.app.workspace.leftRibbon?.items?.find(item => item.buttonEl && item.id.startsWith('daily-notes:'));
+  }
   initializeRibbon() {
     const ribbon = this.app.workspace.leftRibbon;
     if (!Array.isArray(ribbon?.items)) return;
     const [home, favorite, access] = this.optionalRibbons;
-    const buttons = [this.pageRibbon, home, favorite, access, this.welcome?.insertRibbon, this.clock?.insertRibbon, this.search?.insertRibbon, this.controls?.copyRibbon, this.controls?.positionRibbon, this.controls?.lockRibbon, this.backRibbon, this.advanceRibbon].filter(Boolean);
+    const inserts = [this.welcome?.insertRibbon, this.clock?.insertRibbon], search = this.search?.insertRibbon;
+    const controls = [this.controls?.copyRibbon, this.controls?.positionRibbon, this.controls?.lockRibbon];
+    const buttons = (this.bars?.active
+      ? [home, favorite, access, search, ...inserts, ...controls, this.bars.explorerRibbon, this.pageRibbon, this.backRibbon, this.advanceRibbon]
+      : [this.pageRibbon, home, favorite, access, ...inserts, search, ...controls, this.backRibbon, this.advanceRibbon]).filter(Boolean);
     const items = buttons.map(button => ribbon.items.find(item => item.buttonEl === button)).filter(Boolean);
     if (!items.length) return;
-    const saved = this.ribbonOrder;
+    let saved;
+    try { saved = this.app.loadLocalStorage?.(this.ribbonStorageKey()); } catch (_) {}
+    if (!Array.isArray(saved)) saved = this.bars?.active ? null : this.ribbonOrder;
     let ordered = this.readRibbonItems(ribbon).filter(item => !items.includes(item));
     if (!saved) ordered = [...items, ...ordered];
     else {
@@ -5791,40 +6035,55 @@ module.exports = class Prisme extends Plugin {
     if (item) item.hidden = true;
     return button;
   }
+  rememberedRibbons() {
+    if (!this.bars?.active) return this.ribbonItems.filter(item => this.optionalRibbons.includes(item.buttonEl));
+    const moved = [this.pageRibbon, this.backRibbon, this.advanceRibbon, this.bars.explorerRibbon, ...this.optionalRibbons];
+    return [...this.ribbonItems.filter(item => moved.includes(item.buttonEl)), this.dailyRibbon()].filter(Boolean);
+  }
   applyRibbonVisibility(ribbon, items) {
     let saved;
+    this.ribbonItems = items;
     try { saved = this.app.loadLocalStorage?.(this.ribbonStorageKey('hidden')); } catch (_) {}
-    const optional = items.filter(item => this.optionalRibbons.includes(item.buttonEl));
-    for (const item of optional) if (typeof saved?.[item.id] === 'boolean') item.hidden = saved[item.id];
+    const bars = this.bars?.active, remembered = this.rememberedRibbons();
+    for (const item of remembered) {
+      if (typeof saved?.[item.id] === 'boolean') item.hidden = saved[item.id];
+      else if (bars) item.hidden = item.buttonEl !== this.bars.explorerRibbon && !this.optionalRibbons.includes(item.buttonEl);
+      else if (this.bars) item.hidden = true;
+    }
     if (typeof ribbon.onChange === 'function') ribbon.onChange(true);
-    else for (const item of optional) item.buttonEl.style.display = item.hidden ? 'none' : '';
+    else for (const item of remembered) item.buttonEl.style.display = item.hidden ? 'none' : '';
   }
   watchRibbon(ribbon, items) {
     const list = items => items.map(item => item.id).join('\n');
     let listed = list(ribbon.items), shown = list(this.readRibbonItems(ribbon)), current = false, stored, storedHidden;
-    const remember = () => {
+    this.rememberRibbon = () => {
       if (items.some(item => !ribbon.items.includes(item) || !item.buttonEl)) return;
       const visible = this.readRibbonItems(ribbon);
       if (listed !== list(ribbon.items)) current = true;
       else if (shown !== list(visible)) current = false;
       listed = list(ribbon.items); shown = list(visible);
-      const hidden = Object.fromEntries(items.filter(item => this.optionalRibbons.includes(item.buttonEl)).map(item => [item.id, !!item.hidden]));
+      const hidden = Object.fromEntries(this.rememberedRibbons().map(item => [item.id, !!item.hidden]));
       const hiddenText = JSON.stringify(hidden);
       if (hiddenText !== storedHidden) try { this.app.saveLocalStorage?.(this.ribbonStorageKey('hidden'), hidden); storedHidden = hiddenText; } catch (_) {}
+      this.bars?.syncExplorer();
       const order = (current ? ribbon.items : visible).filter(item => item.buttonEl).map(item => item.id);
       const text = JSON.stringify(order);
       if (text === stored) return;
       try { this.app.saveLocalStorage?.(this.ribbonStorageKey(), order); stored = text; } catch (_) {}
     };
-    const Observer = this.pageRibbon.ownerDocument.defaultView?.MutationObserver;
-    if (Observer) {
-      const observer = new Observer(remember);
-      for (const parent of new Set(items.map(item => item.buttonEl.parentElement).filter(Boolean))) observer.observe(parent, { childList: true });
-      this.register(() => observer.disconnect());
+    if (!this.ribbonWatched) {
+      this.ribbonWatched = true;
+      const remember = () => this.rememberRibbon?.();
+      const Observer = this.pageRibbon.ownerDocument.defaultView?.MutationObserver;
+      if (Observer) {
+        const observer = new Observer(remember);
+        for (const parent of new Set(items.map(item => item.buttonEl.parentElement).filter(Boolean))) observer.observe(parent, { childList: true });
+        this.register(() => observer.disconnect());
+      }
+      const interval = setInterval(remember, 1000);
+      this.register(() => clearInterval(interval));
     }
-    const interval = setInterval(remember, 1000);
-    this.register(() => clearInterval(interval));
-    remember();
+    this.rememberRibbon();
   }
   async startPrismeConfig() {
     if (!this.refreshPrismePage()) await this.whenNotesIndexed();
@@ -6000,6 +6259,7 @@ module.exports = class Prisme extends Plugin {
     this.prismeVersionLabel = this.manifest.id === 'prisme-beta' ? 'Prisme Beta ' + this.manifest.version.replace(/-beta$/, '') : 'Prisme ' + this.manifest.version;
     this.ribbonOrder = await this.loadRibbonOrder();
     if (this.prefersBeta()) return;
+    if (!require('obsidian').Platform?.isMobile) { this.bars = new ElementBars(this); this.register(() => this.bars.unload()); }
     this.navigationLeaves = new WeakMap();
     this.navigationAvailabilityByDocument = new WeakMap();
     this.addCommand({ id: 'run', name: PRISME_OPEN_COMMAND, icon: 'pyramid', callback: () => this.runPrismePage() });
@@ -6067,7 +6327,8 @@ module.exports = class Prisme extends Plugin {
     this.app.workspace.onLayoutReady(() => {
       this.navigationReady = true;
       this.refreshPrismePage();
-      this.initializeRibbon(); this.initializeMobileToolbar(); this.initializeMobileDefaults(); this.initializeNativeNavbar(); this.initializeHotkeyOrder();
+      if (this.bars) this.bars.start(); else this.initializeRibbon();
+      this.initializeMobileToolbar(); this.initializeMobileDefaults(); this.initializeNativeNavbar(); this.initializeHotkeyOrder();
       this.updateNavigation();
       this.startPrismeConfig();
     });

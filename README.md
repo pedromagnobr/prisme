@@ -88,6 +88,7 @@ tags: draft
 copy: 1
 position: 0
 corrective-paste: true
+modify-bars: true
 lock: false
 menu: true
 home: https://pedromx.com/home-page
@@ -132,6 +133,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
 - `corrective-paste`: `true` or `false`. With `false`, it turns off [corrective paste](#corrective-paste). The default is `true`.
+- `modify-bars`: `true` or `false`. With `false`, on desktop, the top bar and the ribbon go back to how they were. The default is `true`. See [Desktop bars](#desktop-bars).
 - `lock`: `true` or `false`. With `true`, it prevents accidental changes in the editor. The default is `false`. See [Lock](#lock).
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
@@ -255,7 +257,24 @@ You can also trigger the shortcuts from outside Obsidian, such as from a website
 
 To choose the vault, add `vault` with its name: `obsidian://prisme?vault=My%20vault` or `obsidian://prisme?vault=My%20vault&note1`. Replace the spaces in the name with `%20`. Prisme must be enabled in that vault. The old link `?run` still works.
 
+### Desktop bars
+
+On desktop, Prisme arranges the two bars on the left:
+
+- **Top bar**, in the row of tabs of the left sidebar: Prisme, Today's note, Previous note, Next note, Bookmarks and Search.
+- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert native search, Insert welcome, Insert transparent clock, copiers, positioning, lock and File explorer. The other Obsidian and plugin buttons come after them.
+
+This order is applied once, also for people who already used Prisme. After that, your own order applies: drag the buttons and tabs wherever you want within each bar. The order is kept in Obsidian, on each device, outside the Prisme note and without a `data.json`.
+
+The file explorer opens from its ribbon button, even with the sidebar collapsed, and its tab leaves the top bar. If you hide that button or the whole ribbon, the tab comes back. Prisme, Previous note, Next note and the daily note are hidden in the ribbon, because they are in the top bar. To show them in both, right-click an empty space in the ribbon.
+
+With the left sidebar collapsed, Obsidian hides the top bar too. Hotkeys and commands still work.
+
+To go back to the previous bars, set `modify-bars: false` in the Prisme element of the [Prisme note](#prisme-note). Your previous button order returns, and the order of the new bars is kept for when you turn it on again. Nothing changes on phones and tablets.
+
 ### Ribbon buttons
+
+This section applies to phones, tablets and desktop with `modify-bars: false`.
 
 The first time, the Prisme buttons are placed at the top of the ribbon, in this order: Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Previous note and Next note. After that, your own order applies. Updating the plugin does not move the buttons.
 

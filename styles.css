@@ -504,3 +504,10 @@ body .prisme-page-conflict, body .prisme-page-conflict .menu-item-icon { color: 
 .prisme-welcome-date > :first-child { text-align: end; }
 .prisme-welcome-date[hidden] { display: none; }
 .metadata-property.prisme-property-active[data-property-key="copy"] .metadata-property-warning-icon { display: none; }
+.prisme-bars > .workspace-tab-header-container-inner { display: contents; }
+.prisme-bars { gap: 3px; overflow-x: auto; scrollbar-width: none; }
+.prisme-bars > * { order: 1000; }
+.prisme-bars > .prisme-bar-action, .prisme-bars > .workspace-tab-header-container-inner > .workspace-tab-header { align-self: center; height: calc(100% - 14px); }
+.prisme-bars-explorer .workspace-tab-header[data-type="file-explorer"] { display: none; }
+.prisme-bars > .prisme-bar-action { flex: 0 0 auto; -webkit-app-region: no-drag; touch-action: none; }
+.prisme-bars > .prisme-bar-dragging { opacity: 0.5; }
