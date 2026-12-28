@@ -709,8 +709,10 @@ async function openAction(app, action, source, sourcePath, external = target => 
     return;
   }
   if (action === 'prisme') {
-    if (!app.commands.executeCommandById('prisme-beta:run') &&
-        !app.commands.executeCommandById('prisme:run')) throw new Error('The command Prisme: Action is not available.');
+    if (app.commands.executeCommandById('prisme-beta:run')) return;
+    const plugin = app.plugins?.getPlugin?.('prisme');
+    if (!plugin?.runPrismePage) throw new Error('The command Prisme: Action is not available.');
+    plugin.runPrismePage(true);
     return;
   }
   if (action === 'back' || action === 'forward') {
@@ -4366,9 +4368,10 @@ const COPY_LABELS = { 1: 'Showing copiers', 2: 'Copiers always visible', 0: 'Hid
 const COPY_STATES = { setup: { label: 'Set up copiers', icon: 'copy' } };
 const COPY_TITLES = [...Object.values(COPY_LABELS), COPY_STATES.setup.label];
 const COPY_ICONS = { 1: 'copy-minus', 2: 'copy-check', 0: 'copy-x' };
+const POSITION_ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 99, 100, 200, 300, 400, 500, 600, 999, 1000, 2000, 3000, 4000, 5000, 6000].map(String);
 const PRISME_CONTROLS = {
   [PRISME_COPY_FIELD]: { standard: '1', next: { 1: '2', 2: '0', 0: '1', 10: '20', 20: '0' }, pattern: /^(?:[012]|10|20)$/ },
-  [PRISME_POSITION_FIELD]: { standard: '0', next: { 0: '9', 9: '1', 1: '10', 10: '999', 999: '0' }, pattern: /^(?:7|8|99|999|[1-6]000?|(?:0|9|[1-6]0?)(?:\.[0-9])?)$/ },
+  [PRISME_POSITION_FIELD]: { standard: '0', next: Object.fromEntries(POSITION_ORDER.map((value, index) => [value, POSITION_ORDER[(index + 1) % POSITION_ORDER.length]])), pattern: /^(?:7|8|99|999|[1-6]000?|(?:0|9|[1-6]0?)(?:\.[0-9])?)$/ },
   [PRISME_LOCK_FIELD]: { standard: 'false', next: { false: 'true', true: 'false' }, pattern: /^(?:true|false)$/ }
 };
 const POSITION_VALUE = /^(?:7|8|99|[1-6]000?|(?:0|9|[1-6]0?)(?:\.[0-9])?)$/;
@@ -5236,7 +5239,7 @@ class ElementBars {
     if (!plugin.readBarsStorage('previous')) plugin.writeBarsStorage('previous', Object.fromEntries(this.nativeItems().map(item => [item.id, !!item.hidden])));
     this.viewRibbons = BARS_VIEWS.map(([action, icon, label]) => plugin.addRibbonIcon(icon, label, () => this.open(action)));
     this.buttons = new Map([
-      ['prisme', this.button('pyramid', () => plugin.runPrismePage())],
+      ['prisme', this.button('pyramid', () => plugin.runPrismePage(true))],
       ['daily-note', this.button('calendar-days', () => this.open('daily'), 'Daily note')],
       ...FOLDER_STEPS.map((step, index) => {
         const button = this.button(step.icon, () => { clickFolderStep(button, index); return plugin.openFolderStep(index, button.ownerDocument); }, step.label);
@@ -5804,14 +5807,14 @@ module.exports = class Prisme extends Plugin {
     this.controls.cancelPosition();
     leaf.view.setEphemeralState({ scroll: line });
   }
-  runPrismePage() {
-    return this.openPrismePage().catch(error => new ElementNotice(prismeMessage(error.message)));
+  runPrismePage(button = this.pressingPage) {
+    return this.openPrismePage(button && !this.controls?.locked).catch(error => new ElementNotice(prismeMessage(error.message)));
   }
-  async openPrismePage() {
+  async openPrismePage(setup = false) {
     const { workspace } = this.app;
     let file = this.refreshPrismePage();
     if (file) {
-      const field = await this.prismeField(file, 'action');
+      const field = setup ? null : await this.prismeField(file, 'action');
       if (field && !ProfileSettings.alternativeText(field.value)) return;
       const action = field && SearchPlugin.nativeTools.pageAction(field.value);
       if (action) return SearchPlugin.nativeTools.openAction(this.app, action, field.line, field.path);
@@ -6288,7 +6291,12 @@ module.exports = class Prisme extends Plugin {
       const restore = replace(commands, 'findCommand', find => function (id) { return hidden.has(id) ? undefined : find.call(this, id); });
       try { return original.apply(chrome, args); } finally { restore(); }
     });
-    this.register(() => { active = false; restoreButtons(); });
+    const restorePress = typeof chrome.press === 'function' ? replace(chrome, 'press', original => (...args) => {
+      if (!active || args[0] !== 'navbar:command:' + this.manifest.id + ':run') return original.apply(chrome, args);
+      this.pressingPage = true;
+      try { return original.apply(chrome, args); } finally { this.pressingPage = false; }
+    }) : null;
+    this.register(() => { active = false; restoreButtons(); restorePress?.(); });
     this.refreshNativeNavbar();
   }
   nativeNavbarAvailability() {
@@ -6335,7 +6343,7 @@ module.exports = class Prisme extends Plugin {
     this.addCommand({ id: 'run', name: PRISME_OPEN_COMMAND, icon: 'pyramid', callback: () => this.runPrismePage() });
     this.addCommand({ id: 'open-global-url', name: PRISME_ACCESS_COMMAND, icon: PRISME_ACCESS_ICON, hotkeys: [{ modifiers: ['Alt'], key: 'F2' }], callback: () => this.runPrismeAccess() });
     this.addCommand({ id: 'create-note', name: PRISME_CREATE_COMMAND, icon: PRISME_CREATE_ICON, callback: () => this.runCreateNote() });
-    this.pageRibbon = this.addRibbonIcon('pyramid', this.manifest.name, () => this.runPrismePage());
+    this.pageRibbon = this.addRibbonIcon('pyramid', this.manifest.name, () => this.runPrismePage(true));
     this.refreshPrismePage();
     for (const event of ['changed', 'resolved']) this.registerEvent(this.app.metadataCache.on(event, () => this.schedulePrismePage()));
     for (const event of ['create', 'delete', 'rename']) this.registerEvent(this.app.vault.on(event, () => this.schedulePrismePage()));

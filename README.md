@@ -136,7 +136,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `modified-bar`: `true` or `false`. With `true`, Prisme arranges the [desktop bars](#desktop-bars) and the [navigation bar on phones](#navigation-bar-and-gesture-on-mobile). With `false`, they go back to how they were and the phone bar can be edited. The default is `true`.
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
-- `action`: what the Prisme button and the **Prisme: Action** command do. The default is `configure`. See [`action` field](#action-field).
+- `action`: what the **Prisme: Action** command and, when the note is [locked](#lock), the Prisme button do. The default is `configure`. See [`action` field](#action-field).
 
 `inset`, `scale` and `calendar` work as in [Welcome](README-welcome.md).
 
@@ -204,7 +204,7 @@ With `none` or empty, the field is ignored. The `global-url` field only accepts 
 
 ### `action` field
 
-Sets what happens when you click the Prisme button in the ribbon, use the **Prisme: Action** command or open the `obsidian://prisme` link, when there is a marked note:
+Sets what happens when you use the **Prisme: Action** command, open the `obsidian://prisme` link or click the Prisme button, when there is a marked note. The button only follows the field when the note is [locked](#lock): when it is unlocked, the button always opens the Prisme note. The command, with its hotkey, and the link follow the field in both cases. The button rule applies in the ribbon, the top bar, the navigation bar on phones and Native search.
 
 | `action` | What it does |
 | --- | --- |
@@ -351,7 +351,7 @@ Locking only covers what you do in the editor. It does not prevent deleting the 
 
 ### Positioning
 
-The positioning button switches where the cursor goes when you open a note and saves the choice in the `position` field of the [Prisme note](#prisme-note): start (`0`), end (`9`), first heading 1 (`1`), last heading 1 (`10`) or off (`999`). In the note, you can use any value from the table. The button shows the name and icon of each one. If the value is not one of these five options, the click returns to the start of the note (`0`) and continues in the normal order.
+The positioning button switches where the cursor goes when you open a note and saves the choice in the `position` field of the [Prisme note](#prisme-note): each click moves to the next of the 30 whole values in the table below, from lowest to highest, from `0` to `6000`, and then returns to `0`. The button shows the name and icon of each one. To go straight to a value, or to use a decimal, write the number in the note. With a decimal, the click returns to the start of the note (`0`).
 
 In two cases, the click takes you to the line of the `position` field in the Prisme note, so you can adjust the value:
 
