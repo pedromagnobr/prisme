@@ -136,7 +136,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `modified-bar`: `true` or `false`. With `true`, Prisme arranges the [desktop bars](#desktop-bars) and the [navigation bar on phones](#navigation-bar-and-gesture-on-mobile). With `false`, they go back to how they were and the phone bar can be edited. The default is `true`.
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
-- `action`: what the Prisme button and the **Prisme: Action** command do. The default is `configure`. See [`action` field](#action-field).
+- `action`: what the **Prisme: Action** command and, when the note is [locked](#lock), the Prisme button do. The default is `configure`. See [`action` field](#action-field).
 
 `inset`, `scale` and `calendar` work as in [Welcome](README-welcome.md).
 
@@ -204,7 +204,7 @@ With `none` or empty, the field is ignored. The `global-url` field only accepts 
 
 ### `action` field
 
-Sets what happens when you click the Prisme button in the ribbon, use the **Prisme: Action** command or open the `obsidian://prisme` link, when there is a marked note:
+Sets what happens when you use the **Prisme: Action** command, open the `obsidian://prisme` link or click the Prisme button, when there is a marked note. The button only follows the field when the note is [locked](#lock): when it is unlocked, the button always opens the Prisme note. The command, with its hotkey, and the link follow the field in both cases. The button rule applies in the ribbon, the top bar, the navigation bar on phones and Native search.
 
 | `action` | What it does |
 | --- | --- |
@@ -351,12 +351,12 @@ Locking only covers what you do in the editor. It does not prevent deleting the 
 
 ### Positioning
 
-The positioning button switches where the cursor goes when you open a note and saves the choice in the `position` field of the [Prisme note](#prisme-note): start (`0`), end (`9`), first heading 1 (`1`), last heading 1 (`10`) or off (`999`). In the note, you can use any value from the table. The button shows the name and icon of each one. If the value is not one of these five options, the click returns to the start of the note (`0`) and continues in the normal order.
+The positioning button switches where the cursor goes when you open a note and saves the choice in the `position` field of the [Prisme note](#prisme-note): start (`0`), end (`9`), first heading 1 to 6 (`1` to `6`), last heading 1 to 6 (`10` to `60`) or off (`99`), in that order. In the note, you can use any value from the table. With `999`, the button shows **Positioning disabled**; with the other values, **Custom positioning**. In these cases, the click returns to the start of the note (`0`) and continues in the normal order.
 
 In two cases, the click takes you to the line of the `position` field in the Prisme note, so you can adjust the value:
 
 - **Set up positioning** appears without the Prisme note, without the field or when it is empty. The click also creates what is missing, with `position: 0`.
-- **Invalid position** appears when the value is not in the table. The click does not change the value.
+- **Custom positioning** with a value that is not in the table. The click does not change the value.
 
 In both, notes open at the start, which is the default, except those with the `position` property.
 
@@ -372,26 +372,23 @@ For an exception in one note, use the numeric property `position` in it, with th
 | `10`, `20`, `30`, `40`, `50` and `60` | Last heading 1 to 6 |
 | `100`, `200`, `300`, `400`, `500` and `600` | End of the section of the first heading 1 to 6 |
 | `1000`, `2000`, `3000`, `4000`, `5000` and `6000` | End of the section of the last heading 1 to 6 |
-| `99` | Off, meant for the property of a note. In the Prisme element, a note with the property still uses its own position |
-| `999` | Off in the whole vault, ignoring the property of the notes. Only valid in the Prisme element |
+| `99` | Off. In the Prisme element, a note with the property still uses its own position |
+| `999` | Disabled in the whole vault, ignoring the property of the notes. Only valid in the Prisme element |
 
-The button and the property show the same icon. The button also shows the name, where `N` is the heading level:
+The button shows the name and icon of the option, where `N` is the heading level:
 
-| Value | Name on the button | Icon |
+| Value | Name on the button | Icon on the button |
 | --- | --- | --- |
 | `0` | Position at start of note | Up arrow with a bar |
 | `9` | Position at end of note | Down arrow with a bar |
-| `8` | Position at last line | Down arrow without a bar |
-| `7` | Position at very end | Tip of a down arrow |
 | `1` to `6` | Position at first heading N | `H1` to `H6` |
 | `10` to `60` | Position at last heading N | `H1` to `H6` |
-| `100` to `600` | Position at end of first heading N | `H1` to `H6` |
-| `1000` to `6000` | Position at end of last heading N | `H1` to `H6` |
-| `99` and `999` | Positioning off | Prohibition sign |
-| Another value | Invalid position | Prohibition sign |
-| Without the field or without a value | Set up positioning | Numbers `0` and `1`, only on the button |
+| `99` | Positioning off | Prohibition sign |
+| `999` | Positioning disabled | Prohibition sign |
+| Any other value | Custom positioning | Sliders |
+| Without the field or without a value | Set up positioning | Mouse pointer |
 
-With a decimal, the icon is the same as for the whole number and the name shows the line: **Position at line 4 of note** (`0.4`), **Position at line 2 from the end** (`9.2`) and **Position at line 3 of first heading 2** (`2.3`).
+In notes, the `position` property shows the icon of each value, as described in [Property icons](#property-icons).
 
 For `0`, `9` and the headings (`1` to `6` and `10` to `60`), a decimal from `.1` to `.9` chooses the line: `0.4` is the fourth line of the note, `9.1` is the same line as `9`, `9.2` is the one above and `1.3` is the third line of the section of the first heading 1, counting the heading. The cursor is not placed inside the Prisme elements. Links to a heading or block and the `focus` field of Native search take precedence. Previous note, Next note and the arrows of the elements do not use positioning.
 

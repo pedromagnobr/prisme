@@ -313,7 +313,7 @@ See [LICENSE](LICENSE) and [NOTICE](NOTICE) for the licenses of Prisme and of ea
 
 **Sidebar** (`sidebar`) toggles the left sidebar. **File explorer** (`file-explorer`) uses the plain folder icon.
 
-Daily note opens or creates the daily note in the current vault, using Obsidian's native feature. Quick switcher opens the native note switcher. Both are buttons without a field of their own in the block. **Prisme** (`prisme`) runs the **Prisme: Action** command.
+Daily note opens or creates the daily note in the current vault, using Obsidian's native feature. Quick switcher opens the native note switcher. Both are buttons without a field of their own in the block. **Prisme** (`prisme`) does the same as the [Prisme button](README.md#action-field): it opens the Prisme note or, when it is locked, follows the `action` field.
 
 `file-explorer`, `search`, `bookmarks` and `settings` open Obsidian's native features. They are only actions and use no extra fields in the block. `tags` is the name of the Tags element.
 
