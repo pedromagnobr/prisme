@@ -3017,7 +3017,7 @@ function installEditorCopiers(controls) {
 }
 const PROTECTED_ELEMENTS = /^(?:welcome|transparent-clock|native-search|prisme)$/i;
 const OWN_ELEMENT = /^prisme$/i;
-const LOCK_LINE = /^([ \t]*(?:lock|protect-elements)[ \t]*:).*$/gim;
+const LOCK_LINE = /^([ \t]*lock[ \t]*:).*$/gim;
 function installLock(controls) {
   if (!editorInfoField || typeof controls.plugin.registerEditorExtension !== 'function') return;
   const { EditorState, Prec, StateEffect, StateField, ChangeSet, Transaction } = require('@codemirror/state');
@@ -3551,7 +3551,6 @@ const DRAWINGS = {
 };
 
 const CALENDAR_FIELD = 'calendar';
-const OLD_CALENDAR_FIELD = 'date';
 const CALENDAR_TODAY = 'today';
 const CALENDAR_CHECK = 60000;
 const ARROW_FOLDERS = 'hierarchy';
@@ -3560,7 +3559,7 @@ const ARROW_MISSING = 'Property not found. Select hierarchy, none or a date or d
 const ORDER_NAMES = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 function orderDate(properties, name) {
   const find = name => Object.keys(properties || {}).find(key => key.normalize('NFC').toLowerCase() === name);
-  const key = find(name) ?? (Object.hasOwn(DATE_NAMES, name) ? find(DATE_NAMES[name]) : undefined);
+  const key = find(name);
   const match = key && /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ](\d{2}):(\d{2})(?::(\d{2}))?)/.exec(String(properties[key] ?? '').trim());
   if (!match) return null;
   const [year, month, day, hour, minute, second] = match.slice(1).map(part => Number(part || 0));
@@ -3625,14 +3624,13 @@ class ArrowTrails {
   }
 }
 const WELCOME_FIELDS = ['profile', 'text', 'icon', 'left-png', 'right-png', 'inset', 'arrows', CALENDAR_FIELD, 'scale', 'short-text'];
-function fields(source) { return ProfileSettings.fields(source, [...WELCOME_FIELDS, OLD_CALENDAR_FIELD], WELCOME_FIELDS); }
+function fields(source) { return ProfileSettings.fields(source, WELCOME_FIELDS); }
 const profileValue = ProfileSettings.value;
 const DATE_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DATE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DATE_NAMES = { created: 'date', date: 'created' };
 function noteDate(properties, name = 'created') {
   const find = name => Object.keys(properties || {}).find(key => key.normalize('NFC').toLowerCase() === name);
-  const key = find(name) ?? (Object.hasOwn(DATE_NAMES, name) ? find(DATE_NAMES[name]) : undefined);
+  const key = find(name);
   const match = key && /^(\d{4})-(\d{2})-(\d{2})(?=$|[T ])/.exec(String(properties[key] ?? '').trim());
   if (!match) return null;
   const [year, month, day] = match.slice(1).map(Number);
@@ -3650,9 +3648,7 @@ function options(source, configPath = '') {
   if (tightInset < inset) throw Error('The second inset must be equal to or greater than the first.');
   const arrows = (raw.arrows ?? ARROW_FOLDERS).normalize('NFC').toLowerCase();
   if (!arrows || arrows === 'true' || arrows === 'false') throw Error(ARROW_MISSING);
-  const oldDate = (raw[OLD_CALENDAR_FIELD] ?? 'false').toLowerCase();
-  if (oldDate !== 'true' && oldDate !== 'false') throw Error('Use ' + CALENDAR_FIELD + ': today, the name of a date property, such as created or modified, or none.');
-  const calendar = (raw[CALENDAR_FIELD] ?? (oldDate === 'true' ? 'created' : 'none')).normalize('NFC').toLowerCase();
+  const calendar = (raw[CALENDAR_FIELD] ?? 'none').normalize('NFC').toLowerCase();
   const phrase = raw.text && raw.text.toLocaleLowerCase('en') !== 'none' ? raw.text : '';
   const welcomeText = SearchPlugin.nativeTools.welcomePhrase(phrase);
   const plainText = text => text.replace(/\[([^\]]+)\]\([^)]*\)|\[\[([^\]]+)\]\]/g, (_, label, wiki) => label ?? wiki.split('|').at(-1)).replace(/([*_~`]+)(.*?)\1/g, '$2');
@@ -3927,6 +3923,7 @@ class Welcome extends MarkdownRenderChild {
       if (image.getAttribute('src') !== src) image.setAttribute('src', src);
       image.hidden = false;
     }
+    this.root.classList.toggle('prisme-welcome-text-only', this.hasPhrase && !this.icon.hidden && SearchPlugin.nativeTools.welcomeSearchLabel(effective.phrase) === null);
     this.updateVisibility();
     this.updateLayout();
     if (this.measuredPhrase !== effective.phrase) {
@@ -4246,7 +4243,7 @@ module.exports = class WelcomeBlocks extends Plugin {
 
 module.exports.nativeOptions = options;
 module.exports.noteDate = noteDate;
-module.exports.calendarFields = [CALENDAR_FIELD, OLD_CALENDAR_FIELD];
+module.exports.calendarField = CALENDAR_FIELD;
 return module.exports;
 })();
 const CopySectionEngine = (() => {
@@ -4301,6 +4298,7 @@ return pe;
 const { Component: ElementComponent, MarkdownRenderChild: ElementRenderChild, MarkdownView: ElementMarkdownView, Notice: ElementNotice, setIcon: elementIcon, setTooltip: elementTooltip, MarkdownRenderer: ElementRenderer } = require('obsidian');
 const ELEMENT_COPY_SETTINGS = Object.freeze({ displayAlways: false, displayOnHover: true, displayTitle: true, displayH1: true, displayH2: true, displayH3: true, displayH4: true, displayH5: true, displayH6: true, displayInLivePreview: true, displayInSourceMode: true, displayInReadingMode: true, excludeSubsections: true, includeSectionHeading: false, stripComments: true, stripLinks: false, stripMetadata: false, stripModifiedEmpty: false, stripTagLines: false });
 const PRISME_OPEN_COMMAND = 'Action';
+const PRISME_SETUP_LABEL = 'Set up Prisme';
 const BARS_VIEWS = [['explorer', 'folder-closed', 'File explorer'], ['bookmarks', 'bookmark', 'Bookmarks'], ['search', 'search', 'Search']];
 const BARS_STEPS = ['previous', 'next'];
 const BARS_TABS = ['bookmarks', 'search'];
@@ -4310,26 +4308,20 @@ const PRISME_CREATE_ICON = 'plus';
 const PRISME_ACCESS_ICON = 'square-arrow-out-up-left';
 const PRISME_LANGUAGE = 'prisme';
 const PRISME_FIELDS = ['home', 'favorite', 'global-url'];
-const PRISME_OLD_FIELDS = { action: 'run' };
-const PRISME_RENAMED_FIELDS = ['global-url', 'action'];
-const [PRISME_CALENDAR_FIELD, PRISME_OLD_CALENDAR_FIELD] = WelcomePlugin.calendarFields;
+const PRISME_LINK_FIELDS = ['global-url', 'action'];
+const PRISME_CALENDAR_FIELD = WelcomePlugin.calendarField;
 const PRISME_LAYOUT_FIELDS = ['inset', 'scale', PRISME_CALENDAR_FIELD];
 const PRISME_COPY_FIELD = 'copy';
 const PRISME_POSITION_FIELD = 'position';
 const PRISME_DATE_FIELD = 'created';
-const PRISME_OLD_DATE_FIELD = 'date';
 const PRISME_MODIFIED_FIELD = 'modified';
 const PRISME_TAG_FIELD = 'tags';
 const PRISME_PROPERTIES_FIELD = 'properties';
 const PRISME_NOTE_PROPERTIES = [PRISME_TAG_FIELD, PRISME_DATE_FIELD, PRISME_MODIFIED_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD];
 const PRISME_TAG_VALUE = /^(?!\d+$)[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~[\]\\\s]+$/;
 const PRISME_PASTE_FIELD = 'corrective-paste';
-const PRISME_OLD_PASTE_FIELD = 'paste';
 const PRISME_BARS_FIELD = 'modified-bar';
-const PRISME_OLD_BARS_FIELD = 'modify-bars';
 const PRISME_LOCK_FIELD = 'lock';
-const PRISME_OLD_LOCK_FIELD = 'protect-elements';
-const PRISME_OLD_PROFILE_FIELD = 'profile';
 const PRISME_LOCK_NOTICE = 10000;
 const PRISME_STATE_NOTICE = 3000;
 const PRISME_MENU_FIELD = 'menu';
@@ -4377,7 +4369,7 @@ const COPY_ICONS = { 1: 'copy-minus', 2: 'copy-check', 0: 'copy-x' };
 const PRISME_CONTROLS = {
   [PRISME_COPY_FIELD]: { standard: '1', next: { 1: '2', 2: '0', 0: '1', 10: '20', 20: '0' }, pattern: /^(?:[012]|10|20)$/ },
   [PRISME_POSITION_FIELD]: { standard: '0', next: { 0: '9', 9: '1', 1: '10', 10: '999', 999: '0' }, pattern: /^(?:7|8|99|999|[1-6]000?|(?:0|9|[1-6]0?)(?:\.[0-9])?)$/ },
-  [PRISME_LOCK_FIELD]: { standard: 'false', next: { false: 'true', true: 'false' }, pattern: /^(?:true|false)$/, old: PRISME_OLD_LOCK_FIELD }
+  [PRISME_LOCK_FIELD]: { standard: 'false', next: { false: 'true', true: 'false' }, pattern: /^(?:true|false)$/ }
 };
 const POSITION_VALUE = /^(?:7|8|99|[1-6]000?|(?:0|9|[1-6]0?)(?:\.[0-9])?)$/;
 function positionLabel(value) {
@@ -4398,10 +4390,9 @@ const POSITION_TITLES = new Set([...Object.values(POSITION_STATES).map(state => 
   ...['0', '9', ...[1, 2, 3, 4, 5, 6].flatMap(level => [String(level), level + '0'])].flatMap(code => POSITION_DECIMALS.map(decimal => code + decimal)),
   ...[1, 2, 3, 4, 5, 6].flatMap(level => [level + '00', level + '000'])
 ].map(positionLabel)]);
-function prismeFields(source) { return ProfileSettings.fields(source, [...PRISME_BLOCK_FIELDS, PRISME_OLD_CALENDAR_FIELD, ...Object.values(PRISME_OLD_FIELDS), PRISME_OLD_PASTE_FIELD, PRISME_OLD_BARS_FIELD, PRISME_OLD_LOCK_FIELD, PRISME_OLD_PROFILE_FIELD], PRISME_BLOCK_FIELDS); }
+function prismeFields(source) { return ProfileSettings.fields(source, PRISME_BLOCK_FIELDS); }
 function notePropertyNames(value) {
-  const listed = (value || '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean);
-  const names = listed.filter(name => name !== PRISME_OLD_DATE_FIELD || !listed.includes(PRISME_DATE_FIELD)).map(name => name === PRISME_OLD_DATE_FIELD ? PRISME_DATE_FIELD : name);
+  const names = (value || '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean);
   if (!names.length || names.length === 1 && names[0] === 'none') return [];
   for (const [index, name] of names.entries()) {
     if (!PRISME_NOTE_PROPERTIES.includes(name)) throw Error('Use in properties: ' + PRISME_NOTE_PROPERTIES.slice(0, -1).join(', ') + ' and ' + PRISME_NOTE_PROPERTIES.at(-1) + ', separated by commas, or only none.');
@@ -4422,19 +4413,18 @@ function stampModified(text, value) {
 }
 function prismeOptions(source, configPath = '') {
   const fields = prismeFields(source);
-  if (fields[PRISME_OLD_PROFILE_FIELD]?.startsWith('[[')) throw Error('The profile field was removed from this element. Copy the fields of the model here and delete the profile line.');
-  SearchPlugin.nativeTools.validateAccess(Object.fromEntries(PRISME_RENAMED_FIELDS.map(field => [field, fields[field] ?? fields[PRISME_OLD_FIELDS[field]]])));
+  SearchPlugin.nativeTools.validateAccess(Object.fromEntries(PRISME_LINK_FIELDS.map(field => [field, fields[field]])));
   if (fields[PRISME_COPY_FIELD] && !PRISME_CONTROLS[PRISME_COPY_FIELD].pattern.test(fields[PRISME_COPY_FIELD])) throw Error('Use copy: 0 to hide, 1 or 10 to show and 2 or 20 to keep the copiers visible.');
   if (fields[PRISME_POSITION_FIELD] && !PRISME_CONTROLS[PRISME_POSITION_FIELD].pattern.test(fields[PRISME_POSITION_FIELD])) throw Error('Use in position one of the numbers in the README, such as 0, 9, 1, 10 or 999.');
   const tag = ProfileSettings.alternativeText(fields[PRISME_TAG_FIELD]);
   if (tag && !PRISME_TAG_VALUE.test(tag)) throw Error('Use a valid tag without spaces in tags, such as project or project/idea, or none.');
   notePropertyNames(fields[PRISME_PROPERTIES_FIELD]);
-  if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? fields[PRISME_OLD_PASTE_FIELD] ?? 'true').toLowerCase())) throw Error('Use corrective-paste: true or corrective-paste: false.');
-  if (!['true', 'false'].includes((fields[PRISME_BARS_FIELD] ?? fields[PRISME_OLD_BARS_FIELD] ?? 'true').toLowerCase())) throw Error('Use modified-bar: true or modified-bar: false.');
-  if (!['true', 'false'].includes((fields[PRISME_LOCK_FIELD] ?? fields[PRISME_OLD_LOCK_FIELD] ?? 'false').toLowerCase())) throw Error('Use lock: true or lock: false.');
+  if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? 'true').toLowerCase())) throw Error('Use corrective-paste: true or corrective-paste: false.');
+  if (!['true', 'false'].includes((fields[PRISME_BARS_FIELD] ?? 'true').toLowerCase())) throw Error('Use modified-bar: true or modified-bar: false.');
+  if (!['true', 'false'].includes((fields[PRISME_LOCK_FIELD] ?? 'false').toLowerCase())) throw Error('Use lock: true or lock: false.');
   const menu = (fields[PRISME_MENU_FIELD] ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(menu)) throw Error('Use menu: true or menu: false.');
-  const layout = Object.fromEntries([...PRISME_LAYOUT_FIELDS, PRISME_OLD_CALENDAR_FIELD].filter(field => field in fields).map(field => [field, fields[field]]));
+  const layout = Object.fromEntries(PRISME_LAYOUT_FIELDS.filter(field => field in fields).map(field => [field, fields[field]]));
   WelcomePlugin.nativeOptions(Object.entries(layout).map(([field, value]) => field + ': ' + value).join('\n'));
   return { source, configPath, layout, menu: menu === 'true' };
 }
@@ -4443,11 +4433,10 @@ function prismeValue(line, field) { return ProfileSettings.fields(line, [field])
 function writePrismeValue(lines, first, last, field, value) {
   const eol = lines[first - 1].endsWith('\r') ? '\r' : '';
   const names = lines.slice(first, last).map(line => /^[ \t]*([^:#]+):/.exec(line)?.[1].trim().toLowerCase() ?? '');
-  const { old } = PRISME_CONTROLS[field];
-  const index = [field, old].map(name => names.indexOf(name)).find(index => index >= 0);
-  if (index !== undefined) {
+  const index = names.indexOf(field);
+  if (index >= 0) {
     const line = lines[first + index], name = line.slice(0, line.indexOf(':'));
-    lines[first + index] = (names[index] === old ? name.match(/^[ \t]*/)[0] + field : name) + ': ' + value + eol;
+    lines[first + index] = name + ': ' + value + eol;
     return last;
   }
   let after = field === PRISME_LOCK_FIELD ? first : last;
@@ -4465,7 +4454,7 @@ function positionIcon(value) {
   if (number === 9) return 'arrow-down-to-line';
   return 'heading-' + String(number)[0];
 }
-const PRISME_PROPERTIES = ['prisme', PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_DATE_FIELD, PRISME_OLD_DATE_FIELD, PRISME_MODIFIED_FIELD].map(key => '.metadata-property[data-property-key="' + key + '"]').join(', ');
+const PRISME_PROPERTIES = ['prisme', PRISME_COPY_FIELD, PRISME_POSITION_FIELD, PRISME_DATE_FIELD, PRISME_MODIFIED_FIELD].map(key => '.metadata-property[data-property-key="' + key + '"]').join(', ');
 function propertyState(property) {
   const holder = property.querySelector('.metadata-property-value');
   const checkbox = holder?.querySelector('input[type="checkbox"]');
@@ -4478,7 +4467,6 @@ function propertyState(property) {
   switch (key) {
     case 'prisme': return { icon: 'pyramid', active: typeof checked === 'boolean' };
     case PRISME_DATE_FIELD:
-    case PRISME_OLD_DATE_FIELD:
     case PRISME_MODIFIED_FIELD: {
       const date = holder?.querySelector('.date-input');
       const active = date ? date.getAttribute('aria-invalid') !== 'true' && !date.querySelector('.date-input-placeholder')
@@ -4771,8 +4759,8 @@ class ElementControls extends ElementComponent {
     for (const entry of entries) {
       const title = entry.querySelector('.menu-item-title');
       const text = title?.textContent;
-      if (text === this.plugin.prismeVersionLabel || text === 'Prisme') {
-        const label = this.plugin.prismePage ? 'Prisme' : this.plugin.prismeVersionLabel;
+      if (text === PRISME_SETUP_LABEL || text === 'Prisme') {
+        const label = this.plugin.prismePage ? 'Prisme' : PRISME_SETUP_LABEL;
         if (text !== label) title.textContent = label;
         this.plugin.paintPageButton(entry);
         continue;
@@ -4800,13 +4788,12 @@ class ElementControls extends ElementComponent {
       const id = button.getAttribute('data-command-id') || button.getAttribute('data-command');
       const title = button.getAttribute('aria-label') || button.getAttribute('title') || '';
       const matches = (command, ...labels) => id === this.plugin.manifest.id + ':' + command || labels.some(label => title === label || title === this.plugin.manifest.name + ': ' + label);
-      const pageLabel = this.plugin.app.workspace.leftRibbon?.items?.find(item => item.buttonEl === this.plugin.pageRibbon)?.title || this.plugin.manifest.name + ' ' + this.plugin.manifest.version;
       const navigation = matches('next-note', FOLDER_STEPS[1].label) ? 1 : matches('previous-note', FOLDER_STEPS[0].label) ? 0 : null;
       if (navigation !== null) {
         setFolderNavigationState(button, navigation, !!availability?.[navigation]);
         continue;
       }
-      const opensPrisme = matches('run', PRISME_OPEN_COMMAND, pageLabel, this.plugin.prismeVersionLabel, 'Prisme');
+      const opensPrisme = matches('run', PRISME_OPEN_COMMAND, PRISME_SETUP_LABEL, 'Prisme');
       const label = matches('toggle-positioning', POSITION_TOGGLE, ...POSITION_TITLES) ? this.positionLabel() : matches('toggle-copiers', COPY_TOGGLE, ...COPY_TITLES) ? this.copyLabel() : opensPrisme ? this.plugin.manifest.name + ': ' + PRISME_OPEN_COMMAND : null;
       if (!label) continue;
       if (opensPrisme) this.plugin.paintPageButton(button);
@@ -5319,7 +5306,7 @@ class ElementBars {
   syncPage() {
     const button = this.buttons?.get('prisme');
     if (!button) return;
-    this.label(button, this.plugin.prismePage ? 'Prisme' : this.plugin.prismeVersionLabel);
+    this.label(button, 'Prisme');
     this.plugin.paintPageButton(button);
   }
   group() {
@@ -5378,7 +5365,7 @@ module.exports = class Prisme extends Plugin {
     }
     const [page = null, ...ignored] = candidates;
     this.prismePage = page; this.ignoredPages = ignored;
-    this.setRibbonLabel(this.pageRibbon, page ? 'Prisme' : this.prismeVersionLabel);
+    this.setRibbonLabel(this.pageRibbon, page ? 'Prisme' : PRISME_SETUP_LABEL);
     this.bars?.syncPage();
     this.syncPrismeConflict();
     this.updateAccessRibbon();
@@ -5413,22 +5400,20 @@ module.exports = class Prisme extends Plugin {
     const page = this.prismePage;
     const blocks = page ? this.prismeBlocks(await read(page), page.path) : [];
     const config = { page, paths: [page?.path], owners: {} };
-    for (const [field, { standard, pattern, old }] of Object.entries(PRISME_CONTROLS)) {
-      const written = source => [field, old].find(name => name && prismeLine(source, name));
-      const owner = blocks.find(block => written(block.source));
-      const name = owner && written(owner.source);
-      const text = owner && prismeValue(prismeLine(owner.source, name), name);
-      const value = old ? text?.toLowerCase() : text;
+    for (const [field, { standard, pattern }] of Object.entries(PRISME_CONTROLS)) {
+      const owner = blocks.find(block => prismeLine(block.source, field));
+      const text = owner && prismeValue(prismeLine(owner.source, field), field);
+      const value = field === PRISME_LOCK_FIELD ? text?.toLowerCase() : text;
       config.owners[field] = owner || blocks[0];
       config[field] = pattern.test(value ?? '') ? value : standard;
       const setup = !value && !(!owner && blocks.length && this.savedControls?.[field]) ? 'setup' : null;
       if (field === PRISME_COPY_FIELD) config.copyState = setup;
       if (field === PRISME_POSITION_FIELD) config.positionState = value && !pattern.test(value) ? 'invalid' : setup;
     }
-    const paste = blocks.flatMap(({ source }) => [PRISME_PASTE_FIELD, PRISME_OLD_PASTE_FIELD].map(field => { const line = prismeLine(source, field); return line && { line, field }; })).find(Boolean);
-    config[PRISME_PASTE_FIELD] = !paste || (prismeValue(paste.line, paste.field) || '').toLowerCase() !== 'false';
-    const bars = blocks.flatMap(({ source }) => [PRISME_BARS_FIELD, PRISME_OLD_BARS_FIELD].map(field => { const line = prismeLine(source, field); return line && { line, field }; })).find(Boolean);
-    config[PRISME_BARS_FIELD] = !bars || (prismeValue(bars.line, bars.field) || '').toLowerCase() !== 'false';
+    const paste = blocks.map(({ source }) => prismeLine(source, PRISME_PASTE_FIELD)).find(Boolean);
+    config[PRISME_PASTE_FIELD] = !paste || (prismeValue(paste, PRISME_PASTE_FIELD) || '').toLowerCase() !== 'false';
+    const bars = blocks.map(({ source }) => prismeLine(source, PRISME_BARS_FIELD)).find(Boolean);
+    config[PRISME_BARS_FIELD] = !bars || (prismeValue(bars, PRISME_BARS_FIELD) || '').toLowerCase() !== 'false';
     return config;
   }
   async refreshPrismeConfig(clicked = false) {
@@ -5604,8 +5589,7 @@ module.exports = class Prisme extends Plugin {
     if (!this.newNotes || vault.getAbstractFileByPath(file.path) !== file) return;
     const keysOf = (properties, name) => Object.keys(properties || {}).filter(key => key.toLowerCase() === name);
     const tagged = !!require('obsidian').getAllTags(metadataCache.getFileCache(file) || {})?.length;
-    const namesOf = name => name === PRISME_DATE_FIELD ? [name, PRISME_OLD_DATE_FIELD] : [name];
-    const filled = (properties, name) => name === PRISME_TAG_FIELD && tagged || namesOf(name).flatMap(name => keysOf(properties, name)).some(key => [properties[key]].flat().some(value => value !== null && value !== ''));
+    const filled = (properties, name) => name === PRISME_TAG_FIELD && tagged || keysOf(properties, name).some(key => [properties[key]].flat().some(value => value !== null && value !== ''));
     const missing = properties => additions.filter(([name]) => !filled(properties, name));
     const frontmatter = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(await vault.read(file));
     if (frontmatter && !missing(require('obsidian').parseYaml(frontmatter[1])).length) return;
@@ -5613,7 +5597,7 @@ module.exports = class Prisme extends Plugin {
     this.stampedNotes.add(file);
     try {
       await fileManager.processFrontMatter(file, properties => {
-        for (const [name, addition] of missing(properties)) properties[namesOf(name).flatMap(name => keysOf(properties, name))[0] || name] = addition;
+        for (const [name, addition] of missing(properties)) properties[keysOf(properties, name)[0] || name] = addition;
       });
     } finally { this.stampedNotes.delete(file); }
   }
@@ -5775,9 +5759,8 @@ module.exports = class Prisme extends Plugin {
     const blocks = this.prismeBlocks(source, page.path);
     if (['home', 'favorite'].includes(field)) blocks.push(...ProfileSettings.blocks(source, 'native-search').map(block => ({ source: block.source, path: page.path })));
     for (const block of blocks) {
-      const name = prismeLine(block.source, field) || !PRISME_OLD_FIELDS[field] ? field : PRISME_OLD_FIELDS[field];
-      const line = prismeLine(block.source, name);
-      const value = line && prismeValue(line, name);
+      const line = prismeLine(block.source, field);
+      const value = line && prismeValue(line, field);
       if (field === 'action' ? value : ProfileSettings.alternativeText(value)) return { line: field + ': ' + value, value, path: block.path };
     }
     return null;
@@ -5928,12 +5911,12 @@ module.exports = class Prisme extends Plugin {
     });
   }
   async openPrismeLink(params) {
-    const [name = 'run'] = Object.keys(params).filter(key => key !== 'action' && key !== 'vault');
+    const [name = 'action'] = Object.keys(params).filter(key => key !== 'action' && key !== 'vault');
     const destination = PRISME_LINKS.get(name);
-    if (!destination && !['run', 'global-url'].includes(name)) throw new Error('Unknown link: obsidian://prisme?' + name);
+    if (!destination && !['action', 'global-url'].includes(name)) throw new Error('Unknown link: obsidian://prisme?' + name);
     await new Promise(resolve => this.app.workspace.onLayoutReady(resolve));
     await this.whenNotesIndexed();
-    if (name === 'run') return this.openPrismePage();
+    if (name === 'action') return this.openPrismePage();
     if (name === 'global-url') return this.accessPrisme();
     return this.openPrismeDestination(destination);
   }
@@ -6016,6 +5999,24 @@ module.exports = class Prisme extends Plugin {
     if (item !== this.dailyRibbon()) return undefined;
     return Object.entries(saved || {}).find(([id]) => id.startsWith('daily-notes:'))?.[1];
   }
+  raisePageRibbon(saved, listed, daily) {
+    const flag = this.bars.active ? 'page-on' : 'page-off';
+    if (this.readBarsStorage(flag)) return saved;
+    this.writeBarsStorage(flag, true);
+    if (!saved) return saved;
+    const [home, favorite, access] = this.optionalRibbons, create = this.createRibbon, search = this.search?.insertRibbon;
+    const inserts = [this.welcome?.insertRibbon, this.clock?.insertRibbon];
+    const controls = [this.controls?.copyRibbon, this.controls?.positionRibbon, this.controls?.lockRibbon];
+    const previous = this.bars.active
+      ? [home, favorite, access, search, create, ...inserts, ...controls, ...(this.bars.viewRibbons || []), this.pageRibbon, this.backRibbon, this.advanceRibbon]
+      : [home, favorite, access, this.pageRibbon, daily?.buttonEl, ...inserts, search, create, ...controls, this.backRibbon, this.advanceRibbon];
+    const id = button => button && listed.find(item => item.buttonEl === button)?.id;
+    const ids = previous.map(id).filter(id => saved.includes(id)), page = id(this.pageRibbon), target = id(search);
+    if (!saved.includes(page) || !saved.includes(target) || saved.filter(id => ids.includes(id)).some((id, index) => id !== ids[index])) return saved;
+    const order = saved.filter(id => id !== page);
+    order.splice(order.indexOf(target), 0, page);
+    return order;
+  }
   initializeRibbon() {
     const ribbon = this.app.workspace.leftRibbon;
     if (!Array.isArray(ribbon?.items)) return;
@@ -6025,8 +6026,8 @@ module.exports = class Prisme extends Plugin {
     const desktop = this.bars && !this.bars.active;
     const former = [this.pageRibbon, home, favorite, access, ...inserts, search, create, ...controls, this.backRibbon, this.advanceRibbon];
     const buttons = (this.bars?.active
-      ? [home, favorite, access, search, create, ...inserts, ...controls, ...(this.bars.viewRibbons || []), this.pageRibbon, this.backRibbon, this.advanceRibbon]
-      : desktop ? [home, favorite, access, this.pageRibbon, ...inserts, search, create, ...controls, this.backRibbon, this.advanceRibbon] : former).filter(Boolean);
+      ? [home, favorite, access, this.pageRibbon, search, create, ...inserts, ...controls, ...(this.bars.viewRibbons || []), this.backRibbon, this.advanceRibbon]
+      : desktop ? [home, favorite, access, ...inserts, this.pageRibbon, search, create, ...controls, this.backRibbon, this.advanceRibbon] : former).filter(Boolean);
     const items = buttons.map(button => ribbon.items.find(item => item.buttonEl === button)).filter(Boolean);
     if (!items.length) return;
     let saved;
@@ -6042,10 +6043,11 @@ module.exports = class Prisme extends Plugin {
       }
       this.writeBarsStorage('default', true);
     }
+    if (this.bars) saved = this.raisePageRibbon(saved, ribbon.items, daily);
     let ordered = this.readRibbonItems(ribbon).filter(item => !items.includes(item));
     if (!saved) {
       const standard = [...items];
-      if (daily) standard.splice(items.findIndex(item => item.buttonEl === this.pageRibbon) + 1, 0, daily);
+      if (daily) standard.splice(items.findIndex(item => item.buttonEl === access) + 1, 0, daily);
       ordered = [...standard, ...ordered.filter(item => item !== daily)];
     }
     else {

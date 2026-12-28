@@ -481,6 +481,7 @@ body .prisme-page-conflict, body .prisme-page-conflict .menu-item-icon { color: 
 .markdown-preview-view .prisme-welcome .prisme-search-generic-search .prisme-search-search { box-sizing: border-box; }
 
 .prisme-welcome.prisme-welcome-mini-settling > .prisme-welcome-phrase { min-height: 40px; visibility: hidden; }
+.prisme-welcome.prisme-welcome-text-only:not(.prisme-element) > .prisme-welcome-phrase { margin-block-start: calc((clamp(8px, 2vw, 20px) + 20px - .675em + (var(--prisme-welcome-icon-row-height, 42px) - var(--prisme-welcome-icon-size, 32px)) / 2) / -2); }
 
 .prisme-welcome[data-prisme-welcome-inset="3"] > .prisme-welcome-side.prisme-welcome-left {
   left: calc(50cqi - max(21px, var(--prisme-welcome-icon-size, 32px) / 2) - 8px);

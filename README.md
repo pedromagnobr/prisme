@@ -68,7 +68,7 @@ Other useful commands:
 
 ### Prisme note
 
-Without a marked note, the ribbon button shows the plugin version. When you use the button or the **Prisme: Action** command, the note `Prisme` is created in the vault root, with the `prisme` checkbox already checked, the other [Prisme properties](#property-icons) and the Prisme element:
+Without a marked note, the ribbon button is called **Set up Prisme**; with one, **Prisme**. When you use the button or the **Prisme: Action** command, the note `Prisme` is created in the vault root, with the `prisme` checkbox already checked, the other [Prisme properties](#property-icons) and the Prisme element:
 
 ````markdown
 ---
@@ -133,7 +133,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
 - `corrective-paste`: `true` or `false`. With `false`, it turns off [corrective paste](#corrective-paste). The default is `true`.
-- `modified-bar`: `true` or `false`. With `true`, Prisme arranges the [desktop bars](#desktop-bars) and the [navigation bar on phones](#navigation-bar-and-gesture-on-mobile). With `false`, they go back to how they were and the phone bar can be edited. The default is `true`. The old name of the field, `modify-bars`, is still accepted. If both are in the element, `modified-bar` applies.
+- `modified-bar`: `true` or `false`. With `true`, Prisme arranges the [desktop bars](#desktop-bars) and the [navigation bar on phones](#navigation-bar-and-gesture-on-mobile). With `false`, they go back to how they were and the phone bar can be edited. The default is `true`.
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
 - `action`: what the Prisme button and the **Prisme: Action** command do. The default is `configure`. See [`action` field](#action-field).
@@ -141,8 +141,6 @@ It accepts only these fields, all optional. Any other field shows a notice:
 `inset`, `scale` and `calendar` work as in [Welcome](README-welcome.md).
 
 If the note has more than one Prisme element, each field uses the first element that has it.
-
-Up to version 3.8.1, this element also accepted `profile`. An old `profile: none` line, or one with a name, is ignored. If it points to another element, a notice asks you to copy the fields of the model and delete the line.
 
 ### Properties in new notes
 
@@ -176,7 +174,6 @@ The tag cannot have spaces or be made only of numbers.
 With `created` in `properties`, each note created in Obsidian receives the `created` property with the day of creation, such as `2026-12-23`.
 
 - A daily note created for another day, such as yesterday or tomorrow, receives the date of its own day. It is recognized by the folder and format set in the core plugin Daily notes, which must be enabled.
-- The old name of this property is `date`, which still works. Notes that already have `date` keep it and do not receive `created`. In `properties`, `date` is the same as `created`.
 
 To show the date in the note, use `calendar: created` in the Prisme element or in [Welcome](README-welcome.md#calendar).
 
@@ -218,8 +215,6 @@ Sets what happens when you click the Prisme button in the ribbon, use the **Pris
 | Internal link, such as `[[My note]]` | Opens the note |
 | External link, such as `https://pedromx.com` | Opens the address |
 
-The old name of the field, `run`, is still accepted. If both are in the element, `action` applies.
-
 ### Links to the shortcuts
 
 You can also trigger the shortcuts from outside Obsidian, such as from a website, another app or the home screen of your phone:
@@ -233,7 +228,7 @@ You can also trigger the shortcuts from outside Obsidian, such as from a website
 | `obsidian://prisme?note1` to `obsidian://prisme?note6` | Opens the note in the fields `n1` to `n6` |
 | `obsidian://prisme?url1` to `obsidian://prisme?url6` | Opens the URL in the fields `u1` to `u6` |
 
-To choose the vault, add `vault` with its name: `obsidian://prisme?vault=My%20vault` or `obsidian://prisme?vault=My%20vault&note1`. Replace the spaces in the name with `%20`. Prisme must be enabled in that vault. The old link `?run` still works.
+To choose the vault, add `vault` with its name: `obsidian://prisme?vault=My%20vault` or `obsidian://prisme?vault=My%20vault&note1`. Replace the spaces in the name with `%20`. Prisme must be enabled in that vault.
 
 A link to an `obsidian://` address written in a note, such as `[New note](obsidian://new)`, shows the internal link icon instead of the external link icon. This applies to any `obsidian://` address, in Live Preview, in Reading view and in Welcome. Links to other app addresses, such as `mailto:`, `tel:` or `spotify:`, show a lightning bolt. Internal links and links to websites, with `http` or `https`, do not change.
 
@@ -242,11 +237,11 @@ A link to an `obsidian://` address written in a note, such as `[New note](obsidi
 On desktop, Prisme arranges the two bars on the left:
 
 - **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. This order is fixed. Tabs from other plugins come after them.
-- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert native search, Create new note, Insert welcome, Insert transparent clock, copiers, positioning and lock. The other Obsidian and plugin buttons come after them.
+- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Prisme, which is hidden at first, Insert native search, Create new note, Insert welcome, Insert transparent clock, copiers, positioning and lock. The other Obsidian and plugin buttons come after them.
 
 The ribbon order is applied once, also for people who already used Prisme. After that, your own order applies: drag the buttons wherever you want. It is kept in Obsidian, on each device, outside the Prisme note and without a `data.json`.
 
-Some ribbon buttons are hidden at first: File explorer, Bookmarks and Search, which come after lock, plus Prisme, Previous note and Next note. To show them, right-click an empty space in the ribbon and check the ones you want. Obsidian's own daily note button is also hidden and leaves that menu, because Daily note is already in the top bar.
+Some ribbon buttons are hidden at first: File explorer, Bookmarks and Search, which come after lock, plus Previous note and Next note, at the end, and Prisme, right above Native search. To show them, right-click an empty space in the ribbon and check the ones you want. Obsidian's own daily note button is also hidden and leaves that menu, because Daily note is already in the top bar.
 
 The file explorer does not appear in the top bar. To open it with a click, check **File explorer** in the ribbon, as above.
 
@@ -260,7 +255,7 @@ This section applies to phones, tablets and desktop with `modified-bar: false`.
 
 The first time, the Prisme buttons are placed at the top of the ribbon. After that, your own order applies. Updating the plugin does not move the buttons you arranged.
 
-- **On desktop:** Home, Favorite, Open global URL, Prisme, Obsidian's own daily note button, Insert welcome, Insert transparent clock, Insert native search, Create new note, copiers, positioning, lock, Previous note and Next note.
+- **On desktop:** Home, Favorite, Open global URL, Obsidian's own daily note button, Insert welcome, Insert transparent clock, Prisme, Insert native search, Create new note, copiers, positioning, lock, Previous note and Next note.
 - **On phones and tablets:** Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, Create new note, copiers, positioning, lock, Previous note and Next note.
 
 Three of these buttons are optional: Home, Favorite and Open global URL. On phones and tablets, they are hidden by default. They use the marked note, like the corresponding commands. The Open global URL button shows the name of the link when the `global-url` field has one: with `global-url: [Obsidian](https://obsidian.md)`, it is called **Obsidian**. With only the address, or without the field, it remains **Open global URL**. To show or hide them:
@@ -318,7 +313,7 @@ The Prisme properties have their own icons, and valid values appear in the accen
 
 | Property | Icon |
 | --- | --- |
-| `created` and the old `date` | Calendar |
+| `created` | Calendar |
 | `modified` | Square with a pencil |
 | `copy`, checkbox | Pages with `−` when unchecked and with `✓` when checked |
 | `copy`, number | Pages with `×` for `0`, `−` for `1` and `✓` for `2` |
@@ -329,7 +324,7 @@ The Prisme properties have their own icons, and valid values appear in the accen
 
 When you paste text with several lines from the keyboard clipboard on a phone, Obsidian can remove line breaks elsewhere in the note, next to properties, elements, tables and horizontal rules. It is a bug in Obsidian itself, which happens even without plugins.
 
-Prisme corrects this paste by default, even without the field or without a marked note. To use Obsidian's own paste, set `corrective-paste: false` in the Prisme element of the [Prisme note](#prisme-note). The option has no button and no property. The old name of the field, `paste`, is still accepted. If both are in the element, `corrective-paste` applies.
+Prisme corrects this paste by default, even without the field or without a marked note. To use Obsidian's own paste, set `corrective-paste: false` in the Prisme element of the [Prisme note](#prisme-note). The option has no button and no property.
 
 It does not act inside tables. If the keyboard is still underlining the word you are typing, add a space before you paste.
 
@@ -351,8 +346,6 @@ The button also follows what you change directly in the note. The **Prisme: Lock
 - An element you are typing or have just pasted stays free until the cursor leaves it.
 
 When a change is prevented, a notice explains how to unlock: click the **Locked** button or use the **Prisme: Lock/Unlock** command, which is also in the command palette on mobile.
-
-The old name of the field, `protect-elements`, is still accepted. If both are in the element, `lock` applies. The button replaces the old name with the new one when it saves.
 
 Locking only covers what you do in the editor. It does not prevent deleting the note, undoing a recent insertion, or changes made by sync, by other plugins or outside Obsidian. It also does not reach elements inside callouts or searches embedded with `!((...))`. With corrective paste off, multi-line text pasted from the phone keyboard next to an element may be refused.
 
