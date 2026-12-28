@@ -4362,37 +4362,25 @@ const LOCK_COMMAND = 'Lock';
 const LOCK_TOGGLE = 'Lock/Unlock';
 const LOCK_LABELS = { false: 'Unlocked', true: 'Locked' };
 const LOCK_ICONS = { false: 'lock-open', true: 'lock' };
-const POSITION_LABELS = { 0: POSITION_COMMAND, 9: 'Position at end of note', 1: 'Position at first heading 1', 10: 'Position at last heading 1', 999: 'Positioning off' };
-const POSITION_STATES = { setup: { label: 'Set up positioning', icon: 'mouse-pointer-2' }, invalid: { label: 'Invalid position', icon: 'ban' } };
+const POSITION_LABELS = {
+  0: POSITION_COMMAND, 9: 'Position at end of note', 99: 'Positioning off', 999: 'Positioning disabled',
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap(level => [[level, 'Position at first heading ' + level], [level + '0', 'Position at last heading ' + level]]))
+};
+const POSITION_CUSTOM = { label: 'Custom positioning', icon: 'sliders-horizontal' };
+const POSITION_STATES = { setup: { label: 'Set up positioning', icon: 'mouse-pointer-2' }, invalid: POSITION_CUSTOM };
 const COPY_LABELS = { 1: 'Showing copiers', 2: 'Copiers always visible', 0: 'Hiding copiers' };
 const COPY_STATES = { setup: { label: 'Set up copiers', icon: 'copy' } };
 const COPY_TITLES = [...Object.values(COPY_LABELS), COPY_STATES.setup.label];
 const COPY_ICONS = { 1: 'copy-minus', 2: 'copy-check', 0: 'copy-x' };
-const POSITION_ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 99, 100, 200, 300, 400, 500, 600, 999, 1000, 2000, 3000, 4000, 5000, 6000].map(String);
+const POSITION_ORDER = [0, 9, 1, 2, 3, 4, 5, 6, 10, 20, 30, 40, 50, 60, 99].map(String);
 const PRISME_CONTROLS = {
   [PRISME_COPY_FIELD]: { standard: '1', next: { 1: '2', 2: '0', 0: '1', 10: '20', 20: '0' }, pattern: /^(?:[012]|10|20)$/ },
   [PRISME_POSITION_FIELD]: { standard: '0', next: Object.fromEntries(POSITION_ORDER.map((value, index) => [value, POSITION_ORDER[(index + 1) % POSITION_ORDER.length]])), pattern: /^(?:7|8|99|999|[1-6]000?|(?:0|9|[1-6]0?)(?:\.[0-9])?)$/ },
   [PRISME_LOCK_FIELD]: { standard: 'false', next: { false: 'true', true: 'false' }, pattern: /^(?:true|false)$/ }
 };
 const POSITION_VALUE = /^(?:7|8|99|[1-6]000?|(?:0|9|[1-6]0?)(?:\.[0-9])?)$/;
-function positionLabel(value) {
-  if (POSITION_LABELS[value]) return POSITION_LABELS[value];
-  if (value === '99') return POSITION_LABELS[999];
-  const [code, decimal] = value.split('.'), line = Number(decimal), level = code[0];
-  if (code === '7') return 'Position at very end';
-  if (code === '8' || value === '0.0') return 'Position at last line';
-  if (code === '0') return line ? 'Position at line ' + line + ' of note' : POSITION_LABELS[0];
-  if (code === '9') return line ? 'Position at line ' + line + ' from the end' : POSITION_LABELS[9];
-  const heading = (code.length % 2 ? 'first' : 'last') + ' heading ' + level;
-  if (code.length > 2 || decimal === '0') return 'Position at end of ' + heading;
-  return line ? 'Position at line ' + line + ' of ' + heading : 'Position at ' + heading;
-}
-const POSITION_DECIMALS = ['', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(line => '.' + line)];
-const POSITION_TITLES = new Set([...Object.values(POSITION_STATES).map(state => state.label), ...[
-  ...['7', '8', '99', '999'],
-  ...['0', '9', ...[1, 2, 3, 4, 5, 6].flatMap(level => [String(level), level + '0'])].flatMap(code => POSITION_DECIMALS.map(decimal => code + decimal)),
-  ...[1, 2, 3, 4, 5, 6].flatMap(level => [level + '00', level + '000'])
-].map(positionLabel)]);
+function positionLabel(value) { return POSITION_LABELS[value] || POSITION_CUSTOM.label; }
+const POSITION_TITLES = new Set([...Object.values(POSITION_STATES).map(state => state.label), ...Object.values(POSITION_LABELS)]);
 function prismeFields(source) { return ProfileSettings.fields(source, PRISME_BLOCK_FIELDS); }
 function notePropertyNames(value) {
   const names = (value || '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean);
@@ -4701,7 +4689,7 @@ class ElementControls extends ElementComponent {
   copyIcon() { return COPY_STATES[this.copyState]?.icon || COPY_ICONS[this.copy]; }
   lockLabel() { return LOCK_LABELS[this.locked ? 'true' : 'false']; }
   lockIcon() { return LOCK_ICONS[this.locked ? 'true' : 'false']; }
-  positionIcon() { return POSITION_STATES[this.positionState]?.icon || positionIcon(this.position); }
+  positionIcon() { return POSITION_STATES[this.positionState]?.icon || (POSITION_LABELS[this.position] ? positionIcon(this.position) : POSITION_CUSTOM.icon); }
   positionLabel() { return POSITION_STATES[this.positionState]?.label || positionLabel(this.position); }
   noteProperties(source) {
     const frontmatter = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/.exec(source);
