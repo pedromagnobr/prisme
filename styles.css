@@ -508,6 +508,5 @@ body .prisme-page-conflict, body .prisme-page-conflict .menu-item-icon { color: 
 .prisme-bars { gap: 3px; overflow-x: auto; scrollbar-width: none; }
 .prisme-bars > * { order: 1000; }
 .prisme-bars > .prisme-bar-action, .prisme-bars > .workspace-tab-header-container-inner > .workspace-tab-header { align-self: center; height: calc(100% - 14px); }
-.prisme-bars-explorer .workspace-tab-header[data-type="file-explorer"] { display: none; }
-.prisme-bars > .prisme-bar-action { flex: 0 0 auto; -webkit-app-region: no-drag; touch-action: none; }
-.prisme-bars > .prisme-bar-dragging { opacity: 0.5; }
+.prisme-bars .workspace-tab-header[data-type="file-explorer"] { display: none; }
+.prisme-bars > .prisme-bar-action { flex: 0 0 auto; -webkit-app-region: no-drag; }
