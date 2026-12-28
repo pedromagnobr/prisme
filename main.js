@@ -4285,6 +4285,7 @@ const POSITION_COMMAND = 'Position at start of note';
 const COPY_TOGGLE = 'Toggle copiers';
 const POSITION_TOGGLE = 'Toggle positioning';
 const LOCK_COMMAND = 'Lock';
+const LOCK_TOGGLE = 'Lock/Unlock';
 const LOCK_LABELS = { false: LOCK_COMMAND, true: 'Locked' };
 const LOCK_ICONS = { false: 'lock-open', true: 'lock' };
 const POSITION_LABELS = { 0: POSITION_COMMAND, 9: 'Position at end of note', 1: 'Position at first heading 1', 10: 'Position at last heading 1', 999: 'Positioning off' };
@@ -4555,7 +4556,7 @@ class ElementControls extends ElementComponent {
     this.updateRibbon(this.copyRibbon, this.copyLabel()); this.updateRibbon(this.positionRibbon, this.positionLabel()); this.updateRibbon(this.lockRibbon, this.lockLabel());
     this.plugin.addCommand({ id: 'toggle-copiers', name: COPY_TOGGLE, icon: 'copy', callback: () => this.plugin.changePrismeControl(PRISME_COPY_FIELD) });
     this.plugin.addCommand({ id: 'toggle-positioning', name: POSITION_TOGGLE, icon: 'mouse-pointer-2', callback: () => this.plugin.changePrismeControl(PRISME_POSITION_FIELD) });
-    this.plugin.addCommand({ id: 'lock', name: LOCK_COMMAND, icon: 'lock', callback: () => this.plugin.changePrismeControl(PRISME_LOCK_FIELD) });
+    this.plugin.addCommand({ id: 'lock', name: LOCK_TOGGLE, icon: 'lock', callback: () => this.plugin.changePrismeControl(PRISME_LOCK_FIELD) });
     this.registerEvent(this.app.workspace.on('file-open', () => { this.sync(); this.enter(true); }));
     for (const event of ['active-leaf-change', 'layout-change']) this.registerEvent(this.app.workspace.on(event, () => { this.sync(); this.enter(); }));
     this.registerEvent(this.app.vault.on('modify', () => this.hideAll()));
@@ -5828,7 +5829,7 @@ module.exports = class Prisme extends Plugin {
     const root = this.app.setting?.modalEl || this.app.setting?.containerEl;
     if (!root?.querySelectorAll) return;
     const [home, favorite, ...others] = PRISME_DESTINATION_COMMANDS.map(({ name }) => name);
-    const names = [PRISME_OPEN_COMMAND, home, 'Insert welcome', 'Insert transparent clock', 'Insert native search', COPY_TOGGLE, POSITION_TOGGLE, LOCK_COMMAND, ...FOLDER_STEPS.map(step => step.label), favorite, PRISME_ACCESS_COMMAND, ...others];
+    const names = [PRISME_OPEN_COMMAND, home, 'Insert welcome', 'Insert transparent clock', 'Insert native search', COPY_TOGGLE, POSITION_TOGGLE, LOCK_TOGGLE, ...FOLDER_STEPS.map(step => step.label), favorite, PRISME_ACCESS_COMMAND, ...others];
     const ranks = new Map(names.map((name, index) => [this.manifest.name + ': ' + name, index]));
     const reorder = () => {
       const groups = new Map();

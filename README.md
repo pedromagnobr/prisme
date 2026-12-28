@@ -59,7 +59,7 @@ Other useful commands:
 - **Prisme: Action** opens the note marked with the `prisme` checkbox property, or the destination of the [`action`](#action-field) field. Without a marked note, it creates and opens the [Prisme note](#prisme-note).
 - **Prisme: Toggle copiers** cycles through the three options of the [copiers](#copiers): showing, always visible or hiding.
 - **Prisme: Toggle positioning** switches where the cursor goes when you open a note.
-- **Prisme: Lock** [locks](#lock) or unlocks. All three commands save the choice in the [Prisme note](#prisme-note).
+- **Prisme: Lock/Unlock** [locks](#lock) or unlocks. All three commands save the choice in the [Prisme note](#prisme-note).
 - **Prisme: Open global URL** (`Alt+F2`) opens the link in the [`global-url`](#global-url-home-and-favorite-fields) field of the Prisme element of the marked note. Without that field, it opens the first link of the note. Without a marked note, or without links in it, it opens [pedromx.com](https://pedromx.com).
 - **Prisme: Previous note** (`Alt+Page Up`) and **Prisme: Next note** (`Alt+Page Down`) open the previous and the next note of the same folder. At the last note, Next note continues to the first note of the next folder at the same level. At the first note, Previous note continues to the last note of the previous folder. Folders at the same level are those inside the same folder, in alphabetical order, and folders without notes are skipped. The folders in the vault root are not connected to each other. The note reopens as in Obsidian's own back and forward: where you were in it, or at the top if it has not been opened in that tab yet. When you click the button, the arrow appears inside a circle, in the same color. When there are no more notes, it points to a bar, is dimmed and the click does nothing.
 - **Prisme: Open home** (`Alt+Home`) and **Open favorite** (`Alt+End`) use the [`home` and `favorite`](#global-url-home-and-favorite-fields) fields of the marked note.
@@ -337,7 +337,7 @@ The **Lock** button in the ribbon prevents accidental changes to Welcome, the Tr
 | Lock, with the open padlock | `false` | Everything can be edited. It is the default, also without the field or without a marked note |
 | Locked, with the closed padlock | `true` | Prevents editing and deleting in the editor |
 
-The button also follows what you change directly in the note. The **Prisme: Lock** command does the same and accepts a hotkey. When locked:
+The button also follows what you change directly in the note. The **Prisme: Lock/Unlock** command does the same and accepts a hotkey. When locked:
 
 - The cursor passes over the element without opening the code.
 - Deleting, cutting, pasting over, moving lines and replacing do not change the element. If the selection has text and elements, only the text changes.
