@@ -161,6 +161,7 @@ prisme, home, favorite, daily-note, h2, h3, h4, h5, tags, internal-link, externa
 These other buttons can be added to the list:
 
 - `h1` and `h6` filter the headings of those levels.
+- `create` creates a new note and opens it, like the `obsidian://new` link. The note uses Obsidian's default name and folder.
 - `back` and `forward` use Obsidian's own back and forward.
 - `global-url` opens the same link as the **Prisme: Open global URL** command. The destination is set only in the [Prisme element](README.md#global-url-home-and-favorite-fields).
 - `n1` to `n6` and `u1` to `u6` require the field with the same name.
