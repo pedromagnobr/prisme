@@ -232,7 +232,7 @@ You can also trigger the shortcuts from outside Obsidian, such as from a website
 
 To choose the vault, add `vault` with its name: `obsidian://prisme?vault=My%20vault` or `obsidian://prisme?vault=My%20vault&note1`. Replace the spaces in the name with `%20`. Prisme must be enabled in that vault. The old link `?run` still works.
 
-A link to an `obsidian://` address written in a note, such as `[New note](obsidian://new)`, shows the internal link icon instead of the external link icon. This applies to any `obsidian://` address, in Live Preview, in Reading view and in Welcome. Internal links and links to websites do not change.
+A link to an `obsidian://` address written in a note, such as `[New note](obsidian://new)`, shows the internal link icon instead of the external link icon. This applies to any `obsidian://` address, in Live Preview, in Reading view and in Welcome. Links to other app addresses, such as `mailto:`, `tel:` or `spotify:`, show a lightning bolt. Internal links and links to websites, with `http` or `https`, do not change.
 
 ### Desktop bars
 
