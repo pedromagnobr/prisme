@@ -42,7 +42,7 @@ You can also start from the [Prisme page in the Obsidian community](https://comm
    - **Prisme: Insert welcome**
    - **Prisme: Insert transparent clock**
 3. Move the cursor out of the inserted block, or switch to reading view, to see the element.
-4. To customize it, edit the fields of the block, such as the text, the icon, the links or the time zone. To avoid accidental changes later, use the [Lock](#lock) button.
+4. To customize it, edit the fields of the block, such as the text, the icon, the links or the time zone. To avoid accidental changes later, use the button to [lock](#lock).
 
 You can insert the same elements with the ribbon buttons. For example, this block creates a search in the note itself:
 
@@ -59,7 +59,7 @@ Other useful commands:
 - **Prisme: Action** opens the note marked with the `prisme` checkbox property, or the destination of the [`action`](#action-field) field. Without a marked note, it creates and opens the [Prisme note](#prisme-note).
 - **Prisme: Toggle copiers** cycles through the three options of the [copiers](#copiers): showing, always visible or hiding.
 - **Prisme: Toggle positioning** switches where the cursor goes when you open a note.
-- **Prisme: Lock** [locks](#lock) or unlocks. All three commands save the choice in the [Prisme note](#prisme-note).
+- **Prisme: Lock/Unlock** [locks](#lock) or unlocks. All three commands save the choice in the [Prisme note](#prisme-note) and show a short notice with the new option.
 - **Prisme: Open global URL** (`Alt+F2`) opens the link in the [`global-url`](#global-url-home-and-favorite-fields) field of the Prisme element of the marked note. Without that field, it opens the first link of the note. Without a marked note, or without links in it, it opens [pedromx.com](https://pedromx.com).
 - **Prisme: Previous note** (`Alt+Page Up`) and **Prisme: Next note** (`Alt+Page Down`) open the previous and the next note of the same folder. At the last note, Next note continues to the first note of the next folder at the same level. At the first note, Previous note continues to the last note of the previous folder. Folders at the same level are those inside the same folder, in alphabetical order, and folders without notes are skipped. The folders in the vault root are not connected to each other. The note reopens as in Obsidian's own back and forward: where you were in it, or at the top if it has not been opened in that tab yet. When you click the button, the arrow appears inside a circle, in the same color. When there are no more notes, it points to a bar, is dimmed and the click does nothing.
 - **Prisme: Open home** (`Alt+Home`) and **Open favorite** (`Alt+End`) use the [`home` and `favorite`](#global-url-home-and-favorite-fields) fields of the marked note.
@@ -103,7 +103,7 @@ With a marked note, the button shows only **Prisme**, in the accent color.
 
 All of Prisme's configuration lives in this note: there is no settings page and no `data.json`. Whatever you edit in it takes effect immediately. Without a marked note, the defaults apply.
 
-The copier, positioning and Lock buttons save to it. If it does not exist, the first click creates it. If it does not have the field, the click adds it as the last line of the element in use. For positioning, that click saves `0`, the start of the note, and takes you to the line of the field, so you can change the value if you want. If the marked note does not have the Prisme element, nothing changes and a notice explains why.
+The copier, positioning and lock buttons save to it. If it does not exist, the first click creates it. If it does not have the field, the click adds it as the last line of the element in use. For positioning, that click saves `0`, the start of the note, and takes you to the line of the field, so you can change the value if you want. If the marked note does not have the Prisme element, nothing changes and a notice explains why.
 
 If there is already a `Prisme` note in the root without the box checked:
 
@@ -164,7 +164,7 @@ position: 0
 ```
 ````
 
-A valid profile copies the whole configuration of the model, and the copier, positioning and Lock buttons start saving to the model. If the reference does not exist or is invalid, the element's own fields apply. You can also use the line where the model starts, such as `[[Summary]].line.13`, as long as it has a `profile`. `[[Summary]]` alone is invalid and shows a notice. Names are case-sensitive and use `_` instead of spaces.
+A valid profile copies the whole configuration of the model, and the copier, positioning and lock buttons start saving to the model. If the reference does not exist or is invalid, the element's own fields apply. You can also use the line where the model starts, such as `[[Summary]].line.13`, as long as it has a `profile`. `[[Summary]]` alone is invalid and shows a notice. Names are case-sensitive and use `_` instead of spaces.
 
 ### Properties in new notes
 
@@ -257,7 +257,7 @@ To choose the vault, add `vault` with its name: `obsidian://prisme?vault=My%20va
 
 ### Ribbon buttons
 
-The first time, the Prisme buttons are placed at the top of the ribbon, in this order: Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, Lock, Previous note and Next note. After that, your own order applies. Updating the plugin does not move the buttons.
+The first time, the Prisme buttons are placed at the top of the ribbon, in this order: Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Previous note and Next note. After that, your own order applies. Updating the plugin does not move the buttons.
 
 Three of these buttons are optional and hidden by default: Home, Favorite and Open global URL. They use the marked note, like the corresponding commands. The Open global URL button shows the name of the link when the `global-url` field has one: with `global-url: [Obsidian](https://obsidian.md)`, it is called **Obsidian**. With only the address, or without the field, it remains **Open global URL**. To show them:
 
@@ -330,14 +330,14 @@ It does not act inside tables. If the keyboard is still underlining the word you
 
 ### Lock
 
-The **Lock** button in the ribbon prevents accidental changes to Welcome, the Transparent clock and Native search. It saves the choice in the `lock` field of the [Prisme note](#prisme-note):
+The padlock button in the ribbon locks or unlocks. Locking prevents accidental changes to Welcome, the Transparent clock and Native search. The button saves the choice in the `lock` field of the [Prisme note](#prisme-note):
 
 | Button | `lock` | What it does |
 | --- | --- | --- |
-| Lock, with the open padlock | `false` | Everything can be edited. It is the default, also without the field or without a marked note |
+| Unlocked, with the open padlock | `false` | Everything can be edited. It is the default, also without the field or without a marked note |
 | Locked, with the closed padlock | `true` | Prevents editing and deleting in the editor |
 
-The button also follows what you change directly in the note. The **Prisme: Lock** command does the same and accepts a hotkey. When locked:
+The button also follows what you change directly in the note. The **Prisme: Lock/Unlock** command does the same and accepts a hotkey. When locked:
 
 - The cursor passes over the element without opening the code.
 - Deleting, cutting, pasting over, moving lines and replacing do not change the element. If the selection has text and elements, only the text changes.
