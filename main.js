@@ -586,10 +586,12 @@ function navigationTarget(source, field) {
   if (/^n[1-6]$/.test(field) && scheme) throw new Error('The field ' + field + ': only accepts an internal link.');
   return { kind: scheme ? 'external' : 'internal', target };
 }
+const PAGE_ACTIONS = new Map([['create', 'create'], ['daily-note', 'daily']]);
+function pageAction(value) { return PAGE_ACTIONS.get(value?.toLowerCase()); }
 function opensPrismeNote(value) { return !value || value.toLocaleLowerCase('en') === 'configure'; }
 function validateAccess(fields) {
   for (const field of ['global-url', 'action']) {
-    if (!ProfileSettings.alternativeText(fields[field]) || field === 'action' && opensPrismeNote(fields[field])) continue;
+    if (!ProfileSettings.alternativeText(fields[field]) || field === 'action' && (opensPrismeNote(fields[field]) || pageAction(fields[field]))) continue;
     navigationTarget(field + ': ' + fields[field], field);
   }
 }
@@ -3250,7 +3252,7 @@ function folderNeighbours(file) {
   for (let step = position + 1; !neighbours[1] && step < folders.length; step++) neighbours[1] = folderNotes(folders[step])[0] || null;
   return neighbours;
 }
-module.exports.nativeTools = { sectionCopyMode, openAction, accessLabel, validateAccess, opensPrismeNote, configuredSearchLinks, navigateSibling, fitWelcomeLabels, fitsSearchText, welcomePhrase, welcomeSearchLabel, welcomePositionLine, welcomePositionPoint, welcomePositionApplied, noteScroller, dailyNoteDate, folderNeighbours, confirmIcon, searchOnlyHeading, copySourceMetadata, icons: Object.fromEntries(SEARCH_OPTIONS.filter(option => option.icon).map(option => [option.name, [option.icon]])), editorManagedText, sectionCopyButton, installEditorCopiers, installLock, displayedHeading, parseNote, firstFocusTarget, nativeCopyEditors };
+module.exports.nativeTools = { sectionCopyMode, openAction, accessLabel, validateAccess, opensPrismeNote, pageAction, configuredSearchLinks, navigateSibling, fitWelcomeLabels, fitsSearchText, welcomePhrase, welcomeSearchLabel, welcomePositionLine, welcomePositionPoint, welcomePositionApplied, noteScroller, dailyNoteDate, folderNeighbours, confirmIcon, searchOnlyHeading, copySourceMetadata, icons: Object.fromEntries(SEARCH_OPTIONS.filter(option => option.icon).map(option => [option.name, [option.icon]])), editorManagedText, sectionCopyButton, installEditorCopiers, installLock, displayedHeading, parseNote, firstFocusTarget, nativeCopyEditors };
 
 return module.exports;
 })();
@@ -4255,6 +4257,8 @@ const BARS_VIEWS = [['explorer', 'folder-closed', 'File explorer'], ['bookmarks'
 const BARS_STEPS = ['previous', 'next'];
 const BARS_TABS = ['bookmarks', 'search'];
 const PRISME_ACCESS_COMMAND = 'Open global URL';
+const PRISME_CREATE_COMMAND = 'Create new note';
+const PRISME_CREATE_ICON = 'plus';
 const PRISME_ACCESS_ICON = 'square-arrow-out-up-left';
 const PRISME_LANGUAGE = 'prisme';
 const PRISME_FIELDS = ['home', 'favorite', 'global-url'];
@@ -4273,7 +4277,8 @@ const PRISME_NOTE_PROPERTIES = [PRISME_TAG_FIELD, PRISME_DATE_FIELD, PRISME_MODI
 const PRISME_TAG_VALUE = /^(?!\d+$)[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~[\]\\\s]+$/;
 const PRISME_PASTE_FIELD = 'corrective-paste';
 const PRISME_OLD_PASTE_FIELD = 'paste';
-const PRISME_BARS_FIELD = 'modify-bars';
+const PRISME_BARS_FIELD = 'modified-bar';
+const PRISME_OLD_BARS_FIELD = 'modify-bars';
 const PRISME_LOCK_FIELD = 'lock';
 const PRISME_OLD_LOCK_FIELD = 'protect-elements';
 const PRISME_OLD_PROFILE_FIELD = 'profile';
@@ -4345,7 +4350,7 @@ const POSITION_TITLES = new Set([...Object.values(POSITION_STATES).map(state => 
   ...['0', '9', ...[1, 2, 3, 4, 5, 6].flatMap(level => [String(level), level + '0'])].flatMap(code => POSITION_DECIMALS.map(decimal => code + decimal)),
   ...[1, 2, 3, 4, 5, 6].flatMap(level => [level + '00', level + '000'])
 ].map(positionLabel)]);
-function prismeFields(source) { return ProfileSettings.fields(source, [...PRISME_BLOCK_FIELDS, PRISME_OLD_CALENDAR_FIELD, ...Object.values(PRISME_OLD_FIELDS), PRISME_OLD_PASTE_FIELD, PRISME_OLD_LOCK_FIELD, PRISME_OLD_PROFILE_FIELD], PRISME_BLOCK_FIELDS); }
+function prismeFields(source) { return ProfileSettings.fields(source, [...PRISME_BLOCK_FIELDS, PRISME_OLD_CALENDAR_FIELD, ...Object.values(PRISME_OLD_FIELDS), PRISME_OLD_PASTE_FIELD, PRISME_OLD_BARS_FIELD, PRISME_OLD_LOCK_FIELD, PRISME_OLD_PROFILE_FIELD], PRISME_BLOCK_FIELDS); }
 function notePropertyNames(value) {
   const listed = (value || '').split(',').map(name => name.trim().toLowerCase()).filter(Boolean);
   const names = listed.filter(name => name !== PRISME_OLD_DATE_FIELD || !listed.includes(PRISME_DATE_FIELD)).map(name => name === PRISME_OLD_DATE_FIELD ? PRISME_DATE_FIELD : name);
@@ -4377,7 +4382,7 @@ function prismeOptions(source, configPath = '') {
   if (tag && !PRISME_TAG_VALUE.test(tag)) throw Error('Use a valid tag without spaces in tags, such as project or project/idea, or none.');
   notePropertyNames(fields[PRISME_PROPERTIES_FIELD]);
   if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? fields[PRISME_OLD_PASTE_FIELD] ?? 'true').toLowerCase())) throw Error('Use corrective-paste: true or corrective-paste: false.');
-  if (!['true', 'false'].includes((fields[PRISME_BARS_FIELD] ?? 'true').toLowerCase())) throw Error('Use modify-bars: true or modify-bars: false.');
+  if (!['true', 'false'].includes((fields[PRISME_BARS_FIELD] ?? fields[PRISME_OLD_BARS_FIELD] ?? 'true').toLowerCase())) throw Error('Use modified-bar: true or modified-bar: false.');
   if (!['true', 'false'].includes((fields[PRISME_LOCK_FIELD] ?? fields[PRISME_OLD_LOCK_FIELD] ?? 'false').toLowerCase())) throw Error('Use lock: true or lock: false.');
   const menu = (fields[PRISME_MENU_FIELD] ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(menu)) throw Error('Use menu: true or menu: false.');
@@ -5163,6 +5168,11 @@ class ElementBars {
     this.plugin = plugin; this.app = plugin.app;
     this.active = plugin.readBarsStorage('state') !== 'false';
     this.moved = new Set();
+    this.openMenu = event => {
+      const item = event.target === this.ribbonHost && plugin.dailyRibbon();
+      if (item?.hidden) { this.dailyItem = item; this.dailyButton = item.buttonEl; item.buttonEl = null; }
+    };
+    this.closeMenu = () => { if (this.dailyItem) this.dailyItem.buttonEl = this.dailyButton; this.dailyItem = this.dailyButton = null; };
     this.hold = event => { if (BARS_TABS.includes(event.target.closest?.('.workspace-tab-header')?.getAttribute('data-type'))) { event.preventDefault(); event.stopPropagation(); } };
   }
   start() {
@@ -5198,6 +5208,9 @@ class ElementBars {
         return [BARS_STEPS[index], button];
       })
     ]);
+    this.ribbonHost = this.app.workspace.leftRibbon?.containerEl;
+    this.ribbonHost?.addEventListener('contextmenu', this.openMenu, true);
+    this.ribbonHost?.addEventListener('contextmenu', this.closeMenu);
     this.syncPage();
     this.arrange();
     plugin.updateNavigation();
@@ -5233,6 +5246,9 @@ class ElementBars {
     this.buttons = null;
     for (const header of this.moved) header.style.order = '';
     this.moved.clear();
+    this.ribbonHost?.removeEventListener('contextmenu', this.openMenu, true);
+    this.ribbonHost?.removeEventListener('contextmenu', this.closeMenu);
+    this.ribbonHost = null;
     this.leaveHost();
   }
   async open(action) {
@@ -5362,8 +5378,8 @@ module.exports = class Prisme extends Plugin {
     }
     const paste = blocks.flatMap(({ source }) => [PRISME_PASTE_FIELD, PRISME_OLD_PASTE_FIELD].map(field => { const line = prismeLine(source, field); return line && { line, field }; })).find(Boolean);
     config[PRISME_PASTE_FIELD] = !paste || (prismeValue(paste.line, paste.field) || '').toLowerCase() !== 'false';
-    const bars = blocks.map(({ source }) => prismeLine(source, PRISME_BARS_FIELD)).find(Boolean);
-    config[PRISME_BARS_FIELD] = !bars || (prismeValue(bars, PRISME_BARS_FIELD) || '').toLowerCase() !== 'false';
+    const bars = blocks.flatMap(({ source }) => [PRISME_BARS_FIELD, PRISME_OLD_BARS_FIELD].map(field => { const line = prismeLine(source, field); return line && { line, field }; })).find(Boolean);
+    config[PRISME_BARS_FIELD] = !bars || (prismeValue(bars.line, bars.field) || '').toLowerCase() !== 'false';
     return config;
   }
   async refreshPrismeConfig(clicked = false) {
@@ -5765,6 +5781,8 @@ module.exports = class Prisme extends Plugin {
     if (file) {
       const field = await this.prismeField(file, 'action');
       if (field && !ProfileSettings.alternativeText(field.value)) return;
+      const action = field && SearchPlugin.nativeTools.pageAction(field.value);
+      if (action) return SearchPlugin.nativeTools.openAction(this.app, action, field.line, field.path);
       if (field && !SearchPlugin.nativeTools.opensPrismeNote(field.value)) return SearchPlugin.nativeTools.openAction(this.app, 'action', field.line, field.path);
     } else {
       this.prismePageCreation ||= this.preparePrismePage().finally(() => { this.prismePageCreation = null; });
@@ -5793,6 +5811,9 @@ module.exports = class Prisme extends Plugin {
   }
   runPrismeDestination(destination) {
     return this.openPrismeDestination(destination).catch(error => new ElementNotice(prismeMessage(error.message)));
+  }
+  runCreateNote() {
+    return SearchPlugin.nativeTools.openAction(this.app, 'create', '', '').catch(error => new ElementNotice(prismeMessage(error.message)));
   }
   runPrismeAccess() {
     return this.accessPrisme().catch(error => new ElementNotice('Prisme: Could not open the link. ' + error.message));
@@ -5949,14 +5970,14 @@ module.exports = class Prisme extends Plugin {
   initializeRibbon() {
     const ribbon = this.app.workspace.leftRibbon;
     if (!Array.isArray(ribbon?.items)) return;
-    const [home, favorite, access] = this.optionalRibbons;
+    const [home, favorite, access] = this.optionalRibbons, create = this.createRibbon;
     const inserts = [this.welcome?.insertRibbon, this.clock?.insertRibbon], search = this.search?.insertRibbon;
     const controls = [this.controls?.copyRibbon, this.controls?.positionRibbon, this.controls?.lockRibbon];
     const desktop = this.bars && !this.bars.active;
-    const former = [this.pageRibbon, home, favorite, access, ...inserts, search, ...controls, this.backRibbon, this.advanceRibbon];
+    const former = [this.pageRibbon, home, favorite, access, ...inserts, search, create, ...controls, this.backRibbon, this.advanceRibbon];
     const buttons = (this.bars?.active
-      ? [home, favorite, access, search, ...inserts, ...controls, ...(this.bars.viewRibbons || []), this.pageRibbon, this.backRibbon, this.advanceRibbon]
-      : desktop ? [home, favorite, access, this.pageRibbon, ...inserts, search, ...controls, this.backRibbon, this.advanceRibbon] : former).filter(Boolean);
+      ? [home, favorite, access, search, create, ...inserts, ...controls, ...(this.bars.viewRibbons || []), this.pageRibbon, this.backRibbon, this.advanceRibbon]
+      : desktop ? [home, favorite, access, this.pageRibbon, ...inserts, search, create, ...controls, this.backRibbon, this.advanceRibbon] : former).filter(Boolean);
     const items = buttons.map(button => ribbon.items.find(item => item.buttonEl === button)).filter(Boolean);
     if (!items.length) return;
     let saved;
@@ -6072,7 +6093,7 @@ module.exports = class Prisme extends Plugin {
     const root = this.app.setting?.modalEl || this.app.setting?.containerEl;
     if (!root?.querySelectorAll) return;
     const [home, favorite, ...others] = PRISME_DESTINATION_COMMANDS.map(({ name }) => name);
-    const names = [PRISME_OPEN_COMMAND, home, 'Insert welcome', 'Insert transparent clock', 'Insert native search', COPY_TOGGLE, POSITION_TOGGLE, LOCK_TOGGLE, ...FOLDER_STEPS.map(step => step.label), favorite, PRISME_ACCESS_COMMAND, ...others];
+    const names = [PRISME_OPEN_COMMAND, home, 'Insert welcome', 'Insert transparent clock', 'Insert native search', COPY_TOGGLE, POSITION_TOGGLE, LOCK_TOGGLE, ...FOLDER_STEPS.map(step => step.label), favorite, PRISME_ACCESS_COMMAND, PRISME_CREATE_COMMAND, ...others];
     const ranks = new Map(names.map((name, index) => [this.manifest.name + ': ' + name, index]));
     const reorder = () => {
       const groups = new Map();
@@ -6262,6 +6283,7 @@ module.exports = class Prisme extends Plugin {
     this.navigationAvailabilityByDocument = new WeakMap();
     this.addCommand({ id: 'run', name: PRISME_OPEN_COMMAND, icon: 'pyramid', callback: () => this.runPrismePage() });
     this.addCommand({ id: 'open-global-url', name: PRISME_ACCESS_COMMAND, icon: PRISME_ACCESS_ICON, hotkeys: [{ modifiers: ['Alt'], key: 'F2' }], callback: () => this.runPrismeAccess() });
+    this.addCommand({ id: 'create-note', name: PRISME_CREATE_COMMAND, icon: PRISME_CREATE_ICON, callback: () => this.runCreateNote() });
     this.pageRibbon = this.addRibbonIcon('pyramid', this.manifest.name, () => this.runPrismePage());
     this.refreshPrismePage();
     for (const event of ['changed', 'resolved']) this.registerEvent(this.app.metadataCache.on(event, () => this.schedulePrismePage()));
@@ -6289,6 +6311,7 @@ module.exports = class Prisme extends Plugin {
       this.addOptionalRibbon(PRISME_ACCESS_ICON, PRISME_ACCESS_COMMAND, () => this.runPrismeAccess())
     ];
     this.accessRibbon = this.optionalRibbons[2];
+    this.createRibbon = this.addRibbonIcon(PRISME_CREATE_ICON, PRISME_CREATE_COMMAND, () => this.runCreateNote());
     this.updateAccessRibbon();
     this.watchNewNotes();
     this.watchNoteEdits();

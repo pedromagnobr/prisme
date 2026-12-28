@@ -61,6 +61,7 @@ Other useful commands:
 - **Prisme: Toggle positioning** switches where the cursor goes when you open a note.
 - **Prisme: Lock/Unlock** [locks](#lock) or unlocks. All three commands save the choice in the [Prisme note](#prisme-note) and show a short notice with the new option.
 - **Prisme: Open global URL** (`Alt+F2`) opens the link in the [`global-url`](#global-url-home-and-favorite-fields) field of the Prisme element of the marked note. Without that field, it opens the first link of the note. Without a marked note, or without links in it, it opens [pedromx.com](https://pedromx.com).
+- **Prisme: Create new note** creates a note with Obsidian's default name and folder and opens it, like the `obsidian://new` link. It has no hotkey at first: choose one in the Obsidian settings, under **Hotkeys**.
 - **Prisme: Previous note** (`Alt+Page Up`) and **Prisme: Next note** (`Alt+Page Down`) open the previous and the next note of the same folder. At the last note, Next note continues to the first note of the next folder at the same level. At the first note, Previous note continues to the last note of the previous folder. Folders at the same level are those inside the same folder, in alphabetical order, and folders without notes are skipped. The folders in the vault root are not connected to each other. The note reopens as in Obsidian's own back and forward: where you were in it, or at the top if it has not been opened in that tab yet. When you click the button, the arrow appears inside a circle, in the same color. When there are no more notes, it points to a bar, is dimmed and the click does nothing.
 - **Prisme: Open home** (`Alt+Home`) and **Open favorite** (`Alt+End`) use the [`home` and `favorite`](#global-url-home-and-favorite-fields) fields of the marked note.
 - **Prisme: Open first note** to sixth and **Open first URL** to sixth use the fields `n1` to `n6` and `u1` to `u6` of the Native searches of the marked note.
@@ -88,7 +89,7 @@ tags: draft
 copy: 1
 position: 0
 corrective-paste: true
-modify-bars: true
+modified-bar: true
 menu: true
 home: https://pedromx.com/home-page
 favorite: https://pedromx.com/obsidian
@@ -132,7 +133,7 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
 - `corrective-paste`: `true` or `false`. With `false`, it turns off [corrective paste](#corrective-paste). The default is `true`.
-- `modify-bars`: `true` or `false`. With `true`, Prisme arranges the [desktop bars](#desktop-bars) and the [navigation bar on phones](#navigation-bar-and-gesture-on-mobile). With `false`, they go back to how they were and the phone bar can be edited. The default is `true`.
+- `modified-bar`: `true` or `false`. With `true`, Prisme arranges the [desktop bars](#desktop-bars) and the [navigation bar on phones](#navigation-bar-and-gesture-on-mobile). With `false`, they go back to how they were and the phone bar can be edited. The default is `true`. The old name of the field, `modify-bars`, is still accepted. If both are in the element, `modified-bar` applies.
 - `menu`: `true` or `false`. With `false`, the buttons to turn the note on or off and to edit the element disappear. The default is `true`.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
 - `action`: what the Prisme button and the **Prisme: Action** command do. The default is `configure`. See [`action` field](#action-field).
@@ -211,6 +212,8 @@ Sets what happens when you click the Prisme button in the ribbon, use the **Pris
 | `action` | What it does |
 | --- | --- |
 | `configure`, empty or without the field | Opens the Prisme note |
+| `create` | Creates a new note and opens it |
+| `daily-note` | Opens the daily note, or creates it if it does not exist |
 | `none` | Nothing |
 | Internal link, such as `[[My note]]` | Opens the note |
 | External link, such as `https://pedromx.com` | Opens the address |
@@ -239,26 +242,26 @@ A link to an `obsidian://` address written in a note, such as `[New note](obsidi
 On desktop, Prisme arranges the two bars on the left:
 
 - **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. This order is fixed. Tabs from other plugins come after them.
-- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert native search, Insert welcome, Insert transparent clock, copiers, positioning and lock. The other Obsidian and plugin buttons come after them.
+- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert native search, Create new note, Insert welcome, Insert transparent clock, copiers, positioning and lock. The other Obsidian and plugin buttons come after them.
 
 The ribbon order is applied once, also for people who already used Prisme. After that, your own order applies: drag the buttons wherever you want. It is kept in Obsidian, on each device, outside the Prisme note and without a `data.json`.
 
-Some ribbon buttons are hidden at first: File explorer, Bookmarks and Search, which come after lock, plus Prisme, Previous note, Next note and Obsidian's own daily note button. To show them, right-click an empty space in the ribbon and check the ones you want.
+Some ribbon buttons are hidden at first: File explorer, Bookmarks and Search, which come after lock, plus Prisme, Previous note and Next note. To show them, right-click an empty space in the ribbon and check the ones you want. Obsidian's own daily note button is also hidden and leaves that menu, because Daily note is already in the top bar.
 
 The file explorer does not appear in the top bar. To open it with a click, check **File explorer** in the ribbon, as above.
 
 With the left sidebar collapsed, Obsidian hides the top bar too. Hotkeys and commands still work.
 
-To go back to the previous bars, set `modify-bars: false` in the Prisme element of the [Prisme note](#prisme-note). Your previous button order returns, and the order of the new ribbon is kept for when you turn it on again. Nothing changes on tablets.
+To go back to the previous bars, set `modified-bar: false` in the Prisme element of the [Prisme note](#prisme-note). Your previous button order returns, and the order of the new ribbon is kept for when you turn it on again. Nothing changes on tablets.
 
 ### Ribbon buttons
 
-This section applies to phones, tablets and desktop with `modify-bars: false`.
+This section applies to phones, tablets and desktop with `modified-bar: false`.
 
 The first time, the Prisme buttons are placed at the top of the ribbon. After that, your own order applies. Updating the plugin does not move the buttons you arranged.
 
-- **On desktop:** Home, Favorite, Open global URL, Prisme, Obsidian's own daily note button, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Previous note and Next note.
-- **On phones and tablets:** Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Previous note and Next note.
+- **On desktop:** Home, Favorite, Open global URL, Prisme, Obsidian's own daily note button, Insert welcome, Insert transparent clock, Insert native search, Create new note, copiers, positioning, lock, Previous note and Next note.
+- **On phones and tablets:** Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, Create new note, copiers, positioning, lock, Previous note and Next note.
 
 Three of these buttons are optional: Home, Favorite and Open global URL. On phones and tablets, they are hidden by default. They use the marked note, like the corresponding commands. The Open global URL button shows the name of the link when the `global-url` field has one: with `global-url: [Obsidian](https://obsidian.md)`, it is called **Obsidian**. With only the address, or without the field, it remains **Open global URL**. To show or hide them:
 
@@ -274,7 +277,7 @@ Starting with Obsidian 1.16 for mobile, with the native interface turned on, the
 - **Navigation bar:** Prisme, Daily note, Previous note, Next note, Bookmarks and Search in all files. Buttons that do not fit the width of the screen go into the **•••** menu.
 - **Pull down:** **Prisme: Open home**. In earlier versions of Obsidian, only this default is applied. It is applied once on each device, and an action you have already chosen is kept. To change it, open the Obsidian settings and go to **Interface**.
 
-While `modify-bars` is `true`, the buttons and the order of the navigation bar are fixed: a change made in the Obsidian settings is undone right away. With `modify-bars: false`, the bar you had before returns, and you can edit it in **Interface**.
+While `modified-bar` is `true`, the buttons and the order of the navigation bar are fixed: a change made in the Obsidian settings is undone right away. With `modified-bar: false`, the bar you had before returns, and you can edit it in **Interface**.
 
 In this bar, Previous note and Next note are hidden when there is no note to go to, and return when there is one. Elsewhere, they remain visible and dimmed.
 
