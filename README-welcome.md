@@ -59,7 +59,7 @@ Use `icon: none` to hide the icon without reserving its height. `left-png: none`
 The names of the Native search buttons that have an icon are accepted:
 
 ```text
-home, favorite, daily-note, tags, internal-link, external-link, attachments, quick-switcher, sidebar, settings, file-explorer, search, bookmarks, prisme, back, forward, previous, next, global-url
+home, favorite, daily-note, tags, internal-link, external-link, attachments, quick-switcher, sidebar, settings, file-explorer, search, bookmarks, prisme, create, back, forward, previous, next, global-url
 ```
 
 Also available are `reading`, `editing`, `note`, `url`, `vault`, `clock`, `clear`, `coffee`, `tea`, `sun` and `moon`. `note` uses the sheet of paper, `url` uses the globe, `daily-note` uses the calendar and `clock` uses the clock. The names `date` and `time` are not accepted as icons in Welcome. The icons are decorative: they do not perform the actions of Native search. Coffee, tea, sun and moon use their own outline drawings; the others use the icons of the app. All of them follow the accent color of the theme. The name `prisme` uses Obsidian's native `pyramid` icon, with the same size, outline and accent color as the other icons.
