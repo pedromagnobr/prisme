@@ -120,7 +120,7 @@ Only one note is in use: the one closest to the vault root. At the same depth, i
 The Prisme element holds the destinations of the shortcuts and shows the Prisme icon and version, with a button on each side. Both buttons can be hidden with `menu: false`:
 
 - **On the left**, it turns the note on or off: it checks or unchecks the `prisme` checkbox of the note where the element is, creating the property if it does not exist. The button follows the property, even when it is changed in another way.
-- **On the right**, it opens the code of the element for editing, with the cursor in the fields. In reading view, the note switches to editing mode. You can also move the cursor to the block or use source mode. When it is [locked](#lock), only the `lock` field can be changed.
+- **On the right**, it opens the code of the element for editing, with the cursor in the fields. In reading view, the note switches to editing mode. You can also move the cursor to the block or use source mode. When it is [locked](#lock), the code does not open.
 
 It accepts only these fields, all optional. Any other field shows a notice:
 
@@ -344,13 +344,13 @@ The padlock button in the ribbon locks or unlocks. Locking prevents accidental c
 
 The button also follows what you change directly in the note. The **Prisme: Lock/Unlock** command does the same and accepts a hotkey. When locked:
 
-- The cursor passes over the element without opening the code. In the Prisme element it goes in, but only the value of the `lock` field can be changed.
+- The code does not open in Live Preview: the element stays drawn even when the note opens on it, when you click, select or use the arrow keys, and the cursor passes over it. The button that edits the Prisme element does not open it either.
 - Deleting, cutting, pasting over, moving lines and replacing do not change the element. If the selection has text and elements, only the text changes.
-- In source mode, you can see and copy the code, but not edit it.
+- In source mode, you can see and copy the code, but only the value of the `lock` field, in the Prisme element, can be changed.
 - The copier and positioning buttons and commands and the button that unmarks the note change nothing, and a notice explains that it is locked.
 - An element you are typing or have just pasted stays free until the cursor leaves it.
 
-When a change is prevented, a notice explains how to unlock: click the **Locked** button or use `lock: false`.
+When a change is prevented, a notice explains how to unlock: click the **Locked** button or use the **Prisme: Lock/Unlock** command, which is also in the command palette on mobile.
 
 The old name of the field, `protect-elements`, is still accepted. If both are in the element, `lock` applies. The button replaces the old name with the new one when it saves.
 
