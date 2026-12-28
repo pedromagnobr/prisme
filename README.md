@@ -92,7 +92,7 @@ modify-bars: true
 menu: true
 home: https://pedromx.com/home-page
 favorite: https://pedromx.com/obsidian
-global-url: [Index](https://pedromx.com/index)
+global-url: [Plugin page](https://community.obsidian.md/plugins/prisme)
 action: configure
 ```
 ````
