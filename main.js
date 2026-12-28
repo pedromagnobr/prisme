@@ -3166,6 +3166,16 @@ function installReferenceEditor(plugin) {
   const field = StateField.define({ create: build, update: (value, transaction) => transaction.docChanged || transaction.selection || transaction.reconfigured || syntaxTree(transaction.startState) !== syntaxTree(transaction.state) ? build(transaction.state) : value, provide: field => EditorView.decorations.from(field) });
   plugin.registerEditorExtension(field);
 }
+function installUriLinks(plugin) {
+  const { Prec } = require('@codemirror/state');
+  const { Decoration, MatchDecorator, ViewPlugin } = require('@codemirror/view');
+  const mark = Decoration.mark({ class: 'prisme-uri-link', inclusive: true });
+  const matcher = new MatchDecorator({ regexp: /\]\(\s*<?obsidian:\/\/[^)]*\)/gi, decoration: mark });
+  plugin.registerEditorExtension(Prec.lowest(ViewPlugin.fromClass(class {
+    constructor(view) { this.decorations = matcher.createDeco(view); }
+    update(update) { this.decorations = matcher.updateDeco(update, this.decorations); }
+  }, { decorations: value => value.decorations })));
+}
 const OriginalSearchPlugin = module.exports;
 module.exports = class extends OriginalSearchPlugin {
   onload() {
@@ -3175,6 +3185,7 @@ module.exports = class extends OriginalSearchPlugin {
     this.registerHoverLinkSource?.('native-search', { display: 'Native search', defaultMod: true });
     installReferenceSuggestions(this);
     installReferenceEditor(this);
+    installUriLinks(this);
   }
   onunload() {
     for (const remote of [...(this.remoteSearches || [])]) remote.unload();
