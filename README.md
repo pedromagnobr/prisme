@@ -252,7 +252,7 @@ action-2: https://mail.google.com
 
 Replace the `1` with the number of the button, from `1` to `9` and, last, `0`.
 
-- **On desktop**, with `modified-interface` on, the button goes into the [top bar](#desktop-bars), after Search, and into the ribbon, after Next note, in the order `1` to `9` and `0`. While Prisme is [unlocked](#lock), drag it wherever you want in the top bar. In the ribbon, drag it at any time and choose whether it appears with a right-click, as with the other buttons.
+- **On desktop**, with `modified-interface` on, the button goes into the [ribbon](#desktop-bars), between Search and File explorer, in the order `1` to `9` and `0`. It is hidden at first: to show it, right-click an empty space in the ribbon and check it. Then drag it wherever you want. Changing its name or icon, or deleting the button and creating it again with the same number, does not change its place or whether it is checked.
 - **On any device**, each button has the command **Prisme: Press button 1**, with the icon you chose, and the [link](#links-to-the-shortcuts) `obsidian://prisme?button1`. On phones, add the command to the navigation bar, under **Interface**, in the Obsidian settings: there, it appears with the name you gave it.
 
 If the name or the icon is missing, or if a value is not valid, the element shows a notice and only that button is left out.
@@ -303,14 +303,14 @@ The indicators, the modified appearance and the modified interface are independe
 
 With `modified-interface: true`, as in the note created by Prisme, it arranges on desktop the two bars on the left and the right bar:
 
-- **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks, Search and [your buttons](#your-buttons), if any. Tabs from other plugins come after them.
-- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Create new note and [your buttons](#your-buttons), if any. The other Obsidian and plugin buttons come after them.
+- **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. Tabs from other plugins come after them.
+- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock and Create new note. The other Obsidian and plugin buttons come after them.
 - **Right bar**, in the row of tabs of the right sidebar: Search and Close, which clears the search and collapses the sidebar. The other tabs come after them.
 - **Status bar**, at the bottom right: [Prisme](#prisme-in-the-status-bar), with a menu.
 
 The ribbon order is applied once, also for people who already used Prisme. After that, your own order applies: drag the buttons wherever you want. It is kept in Obsidian, on each device, outside the Prisme note and without a `data.json`.
 
-Some ribbon buttons are hidden at first: Prisme, right after Create new note, followed by File explorer, Bookmarks, Search, Previous note and Next note. [Your buttons](#your-buttons) come after Next note and are visible. To show them, right-click an empty space in the ribbon and check the ones you want. That menu follows the same order as the ribbon. Obsidian's own daily note button is also hidden and leaves that menu, because Daily note is already in the top bar.
+Some ribbon buttons are hidden at first: Prisme, Daily note, Previous note, Next note, Bookmarks, Search, [your buttons](#your-buttons), if any, and File explorer, in this order, after Create new note. To show them, right-click an empty space in the ribbon and check the ones you want. That menu follows the same order as the ribbon. Obsidian's own daily note button is also hidden and leaves that menu, because Prisme's Daily note does the same.
 
 In the top bar, **Previous note** disappears when there is no previous note, and **Next note** when there is no next one. The other buttons take up the space, and the arrow returns when there is a note to go to. If it disappears because of your click, that happens after one second, so that the next click does not land on the button beside it. The two arrows are a single block: they always stay together, nothing goes between them, and dragging one takes the other along, even when hidden.
 
@@ -335,7 +335,7 @@ The Prisme icon is at the bottom right, in the accent color. With more than one 
 | Lock or Unlock | The same as the padlock button |
 | Toggle copiers | Moves to the next [copiers](#copiers) option, like the command with the same name |
 | Toggle positioning | Moves to the next [positioning](#positioning) option, like the command with the same name |
-| Plugin settings | Opens the Prisme note, or creates it, even when locked and with the `action` field |
+| Plugin settings | Opens the Prisme note, or creates it, right at the code of the Prisme element, with the cursor in the fields, like the element's edit button |
 | Turn off or Turn on indicators | Hides or shows the [icons next to links](#link-indicators) |
 | Turn off or Turn on modified appearance | Turns the [modified appearance](#modified-appearance) off or on |
 | Turn off modified interface | Saves `modified-interface: false` to the Prisme note without opening it |
