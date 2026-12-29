@@ -64,6 +64,7 @@ Other useful commands:
 - **Prisme: Create new note** creates a note with Obsidian's default name and folder and opens it, like the `obsidian://new` link. It has no hotkey at first: choose one in the Obsidian settings, under **Hotkeys**.
 - **Prisme: Previous note** (`Alt+Page Up`) and **Prisme: Next note** (`Alt+Page Down`) open the previous and the next note of the same folder. At the last note, Next note continues to the first note of the next folder at the same level. At the first note, Previous note continues to the last note of the previous folder. Folders at the same level are those inside the same folder, in alphabetical order, and folders without notes are skipped. The folders in the vault root are not connected to each other. The note reopens as in Obsidian's own back and forward: where you were in it, or at the top if it has not been opened in that tab yet. When you click the button, the arrow appears inside a circle, in the same color. When there are no more notes, it points to a bar, is dimmed and the click does nothing; in the [top bar on desktop](#desktop-bars) and in the navigation bar on phones, it disappears.
 - **Prisme: Open home** (`Alt+Home`) and **Open favorite** (`Alt+End`) use the [`home` and `favorite`](#global-url-home-and-favorite-fields) fields of the marked note.
+- **Prisme: Press button 1** to 9 and 0 do what is in the `action` field of each of [your buttons](#your-buttons). Only the commands of the buttons you created exist, without a hotkey: choose one in the Obsidian settings, under **Hotkeys**.
 - **Prisme: Open first note** to sixth and **Open first URL** to sixth use the fields `n1` to `n6` and `u1` to `u6` of the Native searches of the marked note.
 
 ### Prisme note
@@ -90,6 +91,8 @@ tags: draft
 copy: 1
 position: 0
 corrective-paste: true
+indicators: true
+modified-appearance: true
 modified-interface: true
 home: [[Index]]
 favorite: https://pedromx.com/en-US/obsidian
@@ -100,9 +103,9 @@ action: https://community.obsidian.md/plugins/prisme
 
 `created` and `modified` receive the day and time of creation. With these defaults, every new note receives the tag `draft` and the other four properties. To add nothing, use `properties: none`.
 
-With a marked note, the button shows only **Prisme**, in the accent color. On desktop, with `modified-interface` on, the button keeps the normal color, and the [Prisme icon in the status bar](#prisme-in-the-status-bar) shows whether there is a marked note.
+With a marked note, the button shows only **Prisme**, in the accent color. With `modified-interface` on, the button keeps the normal color, and, on desktop, the accent color appears on the [Prisme icon in the status bar](#prisme-in-the-status-bar).
 
-All of Prisme's configuration lives in this note: there is no settings page and no `data.json`. Whatever you edit in it takes effect immediately. Without a marked note, the defaults apply.
+All of Prisme's configuration lives in this note: there is no settings page and no `data.json`. Whatever you edit in it takes effect immediately. Without a marked note, the defaults apply, and the indicators, the modified appearance and the modified interface are off: they only appear when the Prisme note exists.
 
 The copier, positioning and lock buttons save to it. If it does not exist, the first click creates it. If it does not have the field, the click adds it to the element in use: `lock` as the first line, the others as the last. For copiers and positioning, that click saves the default (`copy: 1` or `position: 0`) and takes you to the line of the field, so you can change the value if you want. If the marked note does not have the Prisme element, nothing changes and a notice explains why.
 
@@ -134,9 +137,14 @@ It accepts only these fields, all optional. Any other field shows a notice:
 - `copy`: `0` hides the copiers, `1` shows them on hover and `2` keeps them always visible. `10` and `20` are the same as `1` and `2`, but make [new notes](#properties-in-new-notes) receive the property as a number. The default is `1`. See [Copiers](#copiers).
 - `position`: the number of the position where notes open. The default is `0`. See [Positioning](#positioning).
 - `corrective-paste`: `true` or `false`. With `false`, it turns off [corrective paste](#corrective-paste). The default is `true`.
-- `modified-interface`: `true` or `false`. With `true`, Prisme arranges the [desktop bars](#desktop-bars) and the [bars on mobile](#bars-and-gesture-on-mobile). With `false`, Obsidian goes back to how it was, and only the Prisme and Lock buttons stay visible. The default is `true`.
+- `indicators`: `true` or `false`. With `false` or without the field, the [Prisme icons next to links](#link-indicators) disappear.
+- `modified-appearance`: `true` or `false`. With `false` or without the field, Obsidian goes back to its own colors and icons. See [Modified appearance](#modified-appearance).
+- `modified-interface`: `true` or `false`. With `true`, Prisme arranges the [desktop bars](#desktop-bars) and the [bars on mobile](#bars-and-gesture-on-mobile). With `false` or without the field, Obsidian goes back to how it was, and only the Prisme and Lock buttons stay visible.
 - `home`, `favorite` and `global-url`: the [destinations of the shortcuts](#global-url-home-and-favorite-fields).
 - `action`: what the **Prisme: Action** command and, when the note is [locked](#lock), the Prisme button do. Without the field, `configure` applies. See [`action` field](#action-field).
+- `name-1`, `icon-1`, `hover-1` and `action-1`: a [button of your own](#your-buttons). There can be up to ten, numbered `1` to `9` and `0`.
+
+The note created by Prisme already has `indicators`, `modified-appearance` and `modified-interface` set to `true`. They only accept `true` or `false`: with any other value, the element says that the field is invalid, and the option stays off.
 
 `inset`, `scale` and `calendar` work as in [Welcome](README-welcome.md).
 
@@ -219,6 +227,37 @@ Sets what happens when you use the **Prisme: Action** command, open the `obsidia
 | Internal link, such as `[[My note]]` | Opens the note |
 | Address with a protocol, such as `https://pedromx.com`, `obsidian://new` or `spotify:` | Opens the address |
 
+### Your buttons
+
+You can create up to ten buttons in the Prisme element of the marked note. They are not part of the default element: add the fields whenever you want.
+
+````markdown
+```prisme
+name-1: Planner
+icon-1: calendar
+hover-1: calendar-check
+action-1: [[Planner]]
+name-2: Mail
+icon-2: mail
+action-2: https://mail.google.com
+```
+````
+
+| Field | What it sets |
+| --- | --- |
+| `name-1` | The name of the button, up to 30 characters. Required |
+| `icon-1` | Any [Obsidian icon](https://lucide.dev/icons/), by name. Required |
+| `hover-1` | The icon shown on mouse hover. Optional: without it, or with `none`, the icon does not change |
+| `action-1` | What the button opens: an internal link, such as `[[Planner]]`, a website or any address with a protocol, such as `obsidian://new` or `spotify:`. Without it, the button appears and clicking it tells you the field is missing |
+
+Replace the `1` with the number of the button, from `1` to `9` and, last, `0`.
+
+- **On desktop**, with `modified-interface` on, the button goes into the [ribbon](#desktop-bars), between Search and File explorer, in the order `1` to `9` and `0`. It is hidden at first: to show it, right-click an empty space in the ribbon and check it. Then drag it wherever you want. Changing its name or icon, or deleting the button and creating it again with the same number, does not change its place or whether it is checked.
+- **On any device**, each button has the command **Prisme: Press button 1**, with the icon you chose, and the [link](#links-to-the-shortcuts) `obsidian://prisme?button1`. On phones, add the command to the navigation bar, under **Interface**, in the Obsidian settings: there, it appears with the name you gave it. Without the native interface, on Android, you can also show the button in the [menu of the bottom bar](#android-without-the-native-interface).
+- **In [Native search](README-native-search.md)**, `b1` to `b6` place buttons 1 to 6 in the search box. In [Welcome](README-welcome.md), they also work as icons.
+
+If the name or the icon is missing, or if a value is not valid, the element shows a notice and only that button is left out.
+
 ### Links to the shortcuts
 
 You can also trigger the shortcuts from outside Obsidian, such as from a website, another app or the home screen of your phone:
@@ -231,29 +270,55 @@ You can also trigger the shortcuts from outside Obsidian, such as from a website
 | `obsidian://prisme?favorite` | Opens the favorite |
 | `obsidian://prisme?note1` to `obsidian://prisme?note6` | Opens the note in the fields `n1` to `n6` |
 | `obsidian://prisme?url1` to `obsidian://prisme?url6` | Opens the URL in the fields `u1` to `u6` |
+| `obsidian://prisme?button1` to `obsidian://prisme?button9` and `obsidian://prisme?button0` | Presses one of [your buttons](#your-buttons) |
 
 To choose the vault, add `vault` with its name: `obsidian://prisme?vault=My%20vault` or `obsidian://prisme?vault=My%20vault&note1`. Replace the spaces in the name with `%20`. Prisme must be enabled in that vault.
 
-A link to an `obsidian://` address written in a note, such as `[New note](obsidian://new)`, shows the internal link icon instead of the external link icon. This applies to any `obsidian://` address, in Live Preview, in Reading view and in Welcome. Links to other app addresses, such as `mailto:`, `tel:` or `spotify:`, show a lightning bolt. Internal links and links to websites, with `http` or `https`, do not change.
+### Link indicators
+
+Prisme shows an icon next to links, in Live Preview, in Reading view and in Welcome:
+
+| Link | Icon |
+| --- | --- |
+| Internal, such as `[[My note]]` | Internal link |
+| Obsidian's own address, `obsidian://` | Square with an arrow going in |
+| Other app addresses, such as `mailto:`, `tel:` or `spotify:` | Horizontal link |
+| Link that opens a [Native search](README-native-search.md) profile | Magnifying glass |
+| Website, with `http` or `https` | Obsidian's own |
+
+Internal links also show the icon in properties and in Bases.
+
+To hide the Prisme icons, use **Turn off indicators** in the [status bar menu](#prisme-in-the-status-bar) or set `indicators: false` in the Prisme element of the [Prisme note](#prisme-note). The external link arrow belongs to Obsidian and stays, also on app addresses.
+
+### Modified appearance
+
+With `modified-appearance: true`, as in the note created by Prisme, it adjusts two details of Obsidian:
+
+- **Accent color:** text over the accent color becomes light or dark according to it, so that it is always readable.
+- **Expand icon:** the icon that opens the note of an embedded passage is vertically centered on its first line, heading or text.
+
+To go back to the original, use **Turn off modified appearance** in the [status bar menu](#prisme-in-the-status-bar) or set `modified-appearance: false` in the Prisme element of the [Prisme note](#prisme-note).
+
+The indicators, the modified appearance and the modified interface are independent: each one can be on or off without changing the others.
 
 ### Desktop bars
 
-On desktop, Prisme arranges the two bars on the left and the right bar:
+With `modified-interface: true`, as in the note created by Prisme, it arranges on desktop the two bars on the left and the right bar:
 
 - **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. Tabs from other plugins come after them.
-- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Prisme, which is hidden at first, Insert native search, copiers, positioning, lock and Create new note. The other Obsidian and plugin buttons come after them.
+- **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock and Create new note. The other Obsidian and plugin buttons come after them.
 - **Right bar**, in the row of tabs of the right sidebar: Search and Close, which clears the search and collapses the sidebar. The other tabs come after them.
 - **Status bar**, at the bottom right: [Prisme](#prisme-in-the-status-bar), with a menu.
 
 The ribbon order is applied once, also for people who already used Prisme. After that, your own order applies: drag the buttons wherever you want. It is kept in Obsidian, on each device, outside the Prisme note and without a `data.json`.
 
-Some ribbon buttons are hidden at first: File explorer, Bookmarks and Search, which come after Create new note, plus Previous note and Next note, at the end, and Prisme, right above Native search. To show them, right-click an empty space in the ribbon and check the ones you want. That menu follows the same order as the ribbon. Obsidian's own daily note button is also hidden and leaves that menu, because Daily note is already in the top bar.
+Some ribbon buttons are hidden at first: Prisme, Daily note, Previous note, Next note, Bookmarks, Search, [your buttons](#your-buttons), if any, and File explorer, in this order, after Create new note. To show them, right-click an empty space in the ribbon and check the ones you want. That menu follows the same order as the ribbon. Obsidian's own daily note button is also hidden and leaves that menu, because Prisme's Daily note does the same.
 
 In the top bar, **Previous note** disappears when there is no previous note, and **Next note** when there is no next one. The other buttons take up the space, and the arrow returns when there is a note to go to. If it disappears because of your click, that happens after one second, so that the next click does not land on the button beside it. The two arrows are a single block: they always stay together, nothing goes between them, and dragging one takes the other along, even when hidden.
 
 **Bookmarks** and **Search** light up for one second when clicked and do not stay lit while their panels are open.
 
-With Prisme [unlocked](#lock), the top bar is yours to arrange: drag the buttons to change their order and add tabs from other panels by dragging them there. The six Prisme buttons cannot leave the bar or go to another window; the tabs you added can. With Prisme locked, the bar does not change, and clicks still work. The order is kept on each device.
+With Prisme [unlocked](#lock), the top bar is yours to arrange: drag the buttons to change their order and add tabs from other panels by dragging them there. The Prisme buttons cannot leave the bar or go to another window; the tabs you added can. With Prisme locked, the bar does not change, and clicks still work. The order is kept on each device.
 
 **Search** always opens the Obsidian search in the right sidebar, and the next click collapses that sidebar. The command, the hotkey and clicking a tag also open the search on the right. Bookmarks stay on the left. On phones, the same applies to the Search button in the navigation bar.
 
@@ -265,17 +330,19 @@ The file explorer does not appear in the top bar. To open it with a click, check
 
 #### Prisme in the status bar
 
-The Prisme icon is at the bottom right: dimmed without a marked note and in the accent color with one. With more than one marked, it is red. Clicking it opens a menu that starts with **Prisme: Configured** or **Prisme: Not configured**:
+The Prisme icon is at the bottom right, in the accent color. With more than one marked note, it is red. Clicking it opens a menu that starts with **Prisme: Configured**:
 
 | Option | What it does |
 | --- | --- |
 | Lock or Unlock | The same as the padlock button |
-| Plugin settings | Opens the Prisme note, or creates it, even when locked and with the `action` field |
 | Toggle copiers | Moves to the next [copiers](#copiers) option, like the command with the same name |
 | Toggle positioning | Moves to the next [positioning](#positioning) option, like the command with the same name |
-| Turn off modified interface | Saves `modified-interface: false` to the Prisme note without opening it. Without the note, it is created in the vault root with this option |
+| Plugin settings | Opens the Prisme note, or creates it, right at the code of the Prisme element, with the cursor in the fields, like the element's edit button |
+| Turn off or Turn on indicators | Hides or shows the [icons next to links](#link-indicators) |
+| Turn off or Turn on modified appearance | Turns the [modified appearance](#modified-appearance) off or on |
+| Turn off modified interface | Saves `modified-interface: false` to the Prisme note without opening it |
 
-The lock, copiers and positioning options show a short notice with the new choice. When you turn off the interface, the icon disappears too, and a notice explains how to turn it on again.
+The last three options save the choice to the Prisme note. The lock, copiers, positioning, indicators and appearance options show a short notice with the new choice. When you turn off the interface, the icon disappears too, and a notice explains how to turn it on again.
 
 With the left sidebar collapsed, Obsidian hides the top bar too. Hotkeys and commands still work.
 
@@ -290,12 +357,12 @@ With `modified-interface: false`, only Prisme and Lock are visible. The other Pr
 The first time, the Prisme buttons are placed at the top of the ribbon. After that, your own order applies. Updating the plugin does not move the buttons you arranged.
 
 - **On desktop:** Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Prisme, Insert native search, copiers, positioning, lock, Create new note, Previous note and Next note.
-- **On phones and tablets:** Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Create new note, Previous note and Next note.
+- **On phones and tablets**, except [Android phones](#android-without-the-native-interface): Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Create new note, Previous note and Next note.
 
-On phones and tablets with `modified-interface: true`, Home, Favorite and Open global URL are hidden by default, and the others are visible. These three use the marked note, like the corresponding commands. The Open global URL button shows the name of the link when the `global-url` field has one: with `global-url: [Obsidian](https://obsidian.md)`, it is called **Obsidian**. With only the address, or without the field, it remains **Open global URL**. To show or hide them:
+On phones and tablets with `modified-interface: true`, Home, Favorite and Open global URL are hidden by default, and the others are visible, except on Android phones. These three use the marked note, like the corresponding commands. The Open global URL button shows the name of the link when the `global-url` field has one: with `global-url: [Obsidian](https://obsidian.md)`, it is called **Obsidian**. With only the address, or without the field, it remains **Open global URL**. To show or hide them:
 
 - On desktop, right-click an empty space in the ribbon and check the buttons you want.
-- On mobile, open the Obsidian settings, go to **Interface** and edit the items of the ribbon menu.
+- On mobile, with the native interface turned off, open the Obsidian settings, go to **Interface** and edit the items of the ribbon menu.
 
 Your choice to show or hide each button is also kept when you update the plugin, separately for the field on and off. The order and visibility of the buttons are stored on each device.
 
@@ -306,11 +373,21 @@ Starting with Obsidian 1.16 for mobile, with the native interface turned on, the
 - **Navigation bar:** Prisme, Daily note, Previous note, Next note, Bookmarks and Search in all files. Buttons that do not fit the width of the screen go into the **•••** menu. Search opens the search in the right sidebar.
 - **Editor toolbar**, above the keyboard: Commands, Insert welcome, Insert transparent clock and Insert native search. The buttons you already had come next, in the same order. This also applies to tablets.
 - **Pull down:** **Prisme: Open home**. This default is applied once on each device, with `modified-interface` on, and an action you have already chosen is kept. To change it, open the Obsidian settings and go to **Interface**.
-- **Obsidian Sync in the header**, on Android phones only: when Sync is connected, its button, with the sync status, replaces the right sidebar button, before the three dots, and leaves the inside of that sidebar. To open the right sidebar, swipe from right to left. Without Sync, the header does not change.
+- **Obsidian Sync in the header**, on Android phones only: when Sync is connected, its button, with the sync status, replaces the right sidebar button, before the three dots. The Sync button at the bottom of the right sidebar stays there, as in Obsidian. To open the right sidebar, swipe from right to left. Without Sync, the header does not change.
+
+#### Android without the native interface
+
+With Obsidian's native interface turned off on an Android phone and `modified-interface: true`, Prisme arranges the bars that Obsidian itself draws:
+
+- **Bottom bar:** the same buttons as the navigation bar with the native interface: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. Create new note and the menu button come next. Previous note and Next note disappear when there is nowhere to go. If you changed the navigation bar with the native interface turned on, your choice applies, with Create new note at the end.
+- **Three-line menu:** the same as the [ribbon on desktop](#desktop-bars), with the same items, in the same order and with the same items checked: it starts with Home, Favorite and Open global URL. After Create new note, these are hidden by default: Prisme, Daily note, Previous note, Next note, Bookmarks, Search, [your buttons](#your-buttons) and File explorer. This is applied once; after that, your choice applies.
+- **Header:** with Sync connected, its button is to the left of the three dots, in place of the reading view button, which stays inside the three dots. Without Sync, the reading view button stays.
+
+With `modified-interface: false`, the bars go back to Obsidian's own.
 
 In earlier versions of Obsidian, the navigation bar does not accept commands, and the first button of the editor toolbar is the Command palette.
 
-Both bars are arranged once on each device when `modified-interface` is `true`, which is the default, even without the Prisme note. After that, whatever you change in them in **Interface**, in the Obsidian settings, applies. With `modified-interface: false`, the bars you had before return, without the buttons Prisme added, and pulling down goes back to the Obsidian action. When you turn it on again, the Prisme arrangement is applied again.
+Both bars are arranged once on each device when `modified-interface` is `true`. After that, whatever you change in them in **Interface**, in the Obsidian settings, applies. With `modified-interface: false`, the bars you had before return, without the buttons Prisme added, and pulling down goes back to the Obsidian action. When you turn it on again, the Prisme arrangement is applied again.
 
 In the navigation bar, the Prisme button opens the Prisme note, or creates it if it does not exist. When the note is [locked](#lock), it does what the [`action`](#action-field) field says.
 

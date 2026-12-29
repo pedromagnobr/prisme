@@ -65,10 +65,10 @@ icon: heart
 Prisme also has its own names, which take precedence when they match an Obsidian name. The names of the Native search buttons that have an icon are accepted:
 
 ```text
-home, favorite, daily-note, tags, internal-link, external-link, attachments, quick-switcher, sidebar, settings, file-explorer, search, bookmarks, prisme, create, back, forward, previous, next, global-url, n1 to n6, u1 to u6
+home, favorite, daily-note, tags, internal-link, external-link, attachments, quick-switcher, sidebar, settings, file-explorer, search, bookmarks, prisme, create, back, forward, previous, next, global-url, n1 to n6, u1 to u6, b1 to b6
 ```
 
-Also available are `reading`, `editing`, `note`, `url`, `vault`, `clock`, `clear`, `coffee`, `tea`, `sun`, `moon` and `h1` to `h6`. `h1` to `h6` use Obsidian's heading icons, `note` and `n1` to `n6` use the sheet of paper, `url` and `u1` to `u6` use the globe, `daily-note` uses the calendar and `clock` uses the clock. The names `date` and `time` are not accepted as icons in Welcome. The icons are decorative: they do not perform the actions of Native search. Coffee, tea, sun and moon use their own outline drawings; the others use the icons of the app. All of them follow the accent color of the theme. The name `prisme` uses Obsidian's native `pyramid` icon, with the same size, outline and accent color as the other icons.
+Also available are `reading`, `editing`, `note`, `url`, `vault`, `clock`, `clear`, `coffee`, `tea`, `sun`, `moon` and `h1` to `h6`. `h1` to `h6` use Obsidian's heading icons, `note` and `n1` to `n6` use the sheet of paper, `url` and `u1` to `u6` use the globe, `b1` to `b6` use the icon of [button](README.md#your-buttons) 1 to 6 of the Prisme element, or a cursor when the button does not exist, `daily-note` uses the calendar and `clock` uses the clock. The names `date` and `time` are not accepted as icons in Welcome. The icons are decorative: they do not perform the actions of Native search. Coffee, tea, sun and moon use their own outline drawings; the others use the icons of the app. All of them follow the accent color of the theme. The name `prisme` uses Obsidian's native `pyramid` icon, with the same size, outline and accent color as the other icons.
 
 ```text
 icon: prisme
