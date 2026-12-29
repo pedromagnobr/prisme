@@ -3552,7 +3552,7 @@ const LANGUAGE = 'welcome';
 const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-text: none\ninset: 0\nscale: 175%-150%\ncalendar: today\narrows: hierarchy\nright-png: none\nleft-png: none\n```\n';
 const NATIVE_ICONS = {
   reading: ['book-open'], editing: ['pencil'], note: ['file-text'], vault: ['vault'], clock: ['clock'],
-  ...Object.fromEntries(Object.entries(SearchPlugin.nativeTools.icons).filter(([name]) => !/^[nu][1-6]$/.test(name))),
+  ...SearchPlugin.nativeTools.icons,
   url: ['globe'], clear: ['x'],
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(level => ['h' + level, ['heading-' + level]]))
 };
@@ -3654,7 +3654,7 @@ function noteDate(properties, name = 'created') {
 function options(source, configPath = '') {
   const raw = fields(source);
   const icon = (raw.icon || 'sun').toLowerCase();
-  if (icon !== 'none' && !Object.hasOwn(NATIVE_ICONS, icon) && !Object.hasOwn(DRAWINGS, icon)) throw Error('Invalid icon. Use none, sun, moon, reading, editing, coffee, tea, note, URL, vault, clock, clear, h1 to h6 or a native search icon, except n1 to n6 and u1 to u6.');
+  if (icon !== 'none' && !Object.hasOwn(NATIVE_ICONS, icon) && !Object.hasOwn(DRAWINGS, icon) && !getIcon(icon)) throw Error('Invalid icon. Use none, a Prisme icon, such as reading, or any Obsidian icon, such as heart.');
   const insets = /^([0-3])(?:-([0-3]))?$/.exec(raw.inset ?? '0');
   if (!insets) throw Error('Use an inset from 0 to 3 or a pair such as inset: 0-1.');
   const inset = Number(insets[1]), tightInset = Number(insets[2] ?? insets[1]);
@@ -3724,7 +3724,8 @@ function iconElement(doc, name) {
   if (Object.hasOwn(NATIVE_ICONS, name)) {
     const candidates = [...NATIVE_ICONS[name]];
     for (const candidate of candidates) { icon = getIcon(candidate); if (icon) break; }
-  } else {
+  } else if (!Object.hasOwn(DRAWINGS, name)) icon = getIcon(name);
+  else {
     const ns = 'http://www.w3.org/2000/svg';
     icon = doc.createElementNS(ns, 'svg');
     for (const [key, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) icon.setAttribute(key, value);
