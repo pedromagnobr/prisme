@@ -103,7 +103,7 @@ action: https://community.obsidian.md/plugins/prisme
 
 `created` and `modified` receive the day and time of creation. With these defaults, every new note receives the tag `draft` and the other four properties. To add nothing, use `properties: none`.
 
-With a marked note, the button shows only **Prisme**, in the accent color. On desktop, with `modified-interface` on, the button keeps the normal color, and the accent color appears on the [Prisme icon in the status bar](#prisme-in-the-status-bar).
+With a marked note, the button shows only **Prisme**, in the accent color. With `modified-interface` on, the button keeps the normal color, and, on desktop, the accent color appears on the [Prisme icon in the status bar](#prisme-in-the-status-bar).
 
 All of Prisme's configuration lives in this note: there is no settings page and no `data.json`. Whatever you edit in it takes effect immediately. Without a marked note, the defaults apply, and the indicators, the modified appearance and the modified interface are off: they only appear when the Prisme note exists.
 
@@ -280,7 +280,8 @@ Prisme shows an icon next to links, in Live Preview, in Reading view and in Welc
 
 | Link | Icon |
 | --- | --- |
-| Internal, such as `[[My note]]`, and `obsidian://` addresses | Link |
+| Internal, such as `[[My note]]` | Internal link |
+| Obsidian's own address, `obsidian://` | Link |
 | Other app addresses, such as `mailto:`, `tel:` or `spotify:` | Horizontal link |
 | Link that opens a [Native search](README-native-search.md) profile | Magnifying glass |
 | Website, with `http` or `https` | Obsidian's own |
@@ -358,7 +359,7 @@ The first time, the Prisme buttons are placed at the top of the ribbon. After th
 - **On desktop:** Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Prisme, Insert native search, copiers, positioning, lock, Create new note, Previous note and Next note.
 - **On phones and tablets**, except [Android phones](#android-without-the-native-interface): Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Create new note, Previous note and Next note.
 
-On phones and tablets with `modified-interface: true`, Home, Favorite and Open global URL are hidden by default, and the others are visible. These three use the marked note, like the corresponding commands. The Open global URL button shows the name of the link when the `global-url` field has one: with `global-url: [Obsidian](https://obsidian.md)`, it is called **Obsidian**. With only the address, or without the field, it remains **Open global URL**. To show or hide them:
+On phones and tablets with `modified-interface: true`, Home, Favorite and Open global URL are hidden by default, and the others are visible, except on Android phones. These three use the marked note, like the corresponding commands. The Open global URL button shows the name of the link when the `global-url` field has one: with `global-url: [Obsidian](https://obsidian.md)`, it is called **Obsidian**. With only the address, or without the field, it remains **Open global URL**. To show or hide them:
 
 - On desktop, right-click an empty space in the ribbon and check the buttons you want.
 - On mobile, with the native interface turned off, open the Obsidian settings, go to **Interface** and edit the items of the ribbon menu.
@@ -379,7 +380,7 @@ Starting with Obsidian 1.16 for mobile, with the native interface turned on, the
 With Obsidian's native interface turned off on an Android phone and `modified-interface: true`, Prisme arranges the bars that Obsidian itself draws:
 
 - **Bottom bar:** the same buttons as the navigation bar with the native interface: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. Create new note and the menu button come next. Previous note and Next note disappear when there is nowhere to go. If you changed the navigation bar with the native interface turned on, your choice applies, with Create new note at the end.
-- **Menu:** follows the order of the [ribbon on desktop](#desktop-bars). After Create new note come Prisme, Daily note, Previous note, Next note, Bookmarks, Search, [your buttons](#your-buttons) and File explorer. Bookmarks, Search, your buttons and File explorer are hidden by default. The order is applied once; after that, yours applies.
+- **Three-line menu:** the same as the [ribbon on desktop](#desktop-bars), with the same items, in the same order and with the same items checked: it starts with Home, Favorite and Open global URL. After Create new note, these are hidden by default: Prisme, Daily note, Previous note, Next note, Bookmarks, Search, [your buttons](#your-buttons) and File explorer. This is applied once; after that, your choice applies.
 - **Header:** with Sync connected, its button is to the left of the three dots, in place of the reading view button, which stays inside the three dots. Without Sync, the reading view button stays.
 
 With `modified-interface: false`, the bars go back to Obsidian's own.
