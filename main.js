@@ -6334,6 +6334,7 @@ module.exports = class Prisme extends Plugin {
     this.writeBarsStorage('state', active ? null : 'false');
     this.mobileInterfaceOff = !active;
     this.initializeRibbon();
+    this.app.nativeChrome?.requestPost?.();
   }
   mobileDefaults() {
     return { mobilePullAction: this.manifest.id + ':open-' + PRISME_DESTINATION_COMMANDS[0].field };
@@ -6409,8 +6410,31 @@ module.exports = class Prisme extends Plugin {
       }
       return original.call(chrome.commands, button);
     }) : null;
-    this.register(() => { active = false; this.pressingPage = false; restoreButtons(); restoreMore?.(); restorePress?.(); });
+    const syncing = () => active && this.usesSyncHeader();
+    const restoreHeader = typeof chrome.getAndroidHeader === 'function' ? replace(chrome, 'getAndroidHeader', original => (...args) => {
+      const header = original.apply(chrome, args);
+      try { return syncing() ? this.placeSyncButton(chrome, header) : header; } catch (_) { return header; }
+    }) : null;
+    const restoreDrawer = typeof chrome.getSidebarBarButtons === 'function' ? replace(chrome, 'getSidebarBarButtons', original => (...args) => {
+      const bar = original.apply(chrome, args);
+      return args[1] === 'right' && bar?.end?.id === 'right-sidebar:sync' && syncing() ? { ...bar, end: null } : bar;
+    }) : null;
+    this.register(() => { active = false; this.pressingPage = false; restoreButtons(); restoreMore?.(); restorePress?.(); restoreHeader?.(); restoreDrawer?.(); chrome.requestPost?.(); });
     this.refreshNativeNavbar();
+  }
+  usesSyncHeader() {
+    const platform = require('obsidian').Platform;
+    if (!platform?.isAndroidApp || !platform.isPhone || !this.interfaceActive()) return false;
+    try { return !!this.app.internalPlugins?.getEnabledPluginById?.('sync')?.getRemoteVaultId?.(); } catch (_) { return false; }
+  }
+  placeSyncButton(chrome, header) {
+    const actions = header?.actions, last = actions?.at(-1);
+    if (last?.id !== 'view-actions:right-sidebar') return header;
+    const source = chrome.getSidebarButton('right', 'sync');
+    const button = source && chrome.getNativeButton('view-actions:prisme-sync', source);
+    if (!button) return header;
+    const others = actions.slice(0, -1), more = others.at(-1)?.id === 'view-actions:more' ? others.pop() : null;
+    return { ...header, actions: [...others, button, ...(more ? [more] : [])] };
   }
   nativeNavbarAvailability() {
     const file = this.navigationReady ? this.navigationLeaf(this.app.workspace.containerEl?.ownerDocument)?.view.file : null;
