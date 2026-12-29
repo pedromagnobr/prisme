@@ -3259,27 +3259,28 @@ function installInternalLinks(plugin) {
     }
   }
   const indicator = Decoration.widget({ widget: new IndicatorWidget() });
+  const tail = Decoration.mark({ class: 'prisme-link-tail', inclusive: true });
   const shown = state => !!plugin.controls?.plugin.indicators && !!state.field(editorLivePreviewField, false);
   const build = view => {
     const { state } = view;
     if (!shown(state)) return Decoration.none;
-    const ends = new Set(), tree = syntaxTree(state);
+    const ends = new Map(), tree = syntaxTree(state);
     for (const { from, to } of view.visibleRanges) {
-      let embedded = false, image = false, target = null;
+      let embedded = false, image = false, target = null, close = 0;
       tree.iterate({ from: state.doc.lineAt(from).from, to: state.doc.lineAt(to).to, enter: node => {
         const { name } = node;
         if (/comment|math|codeblock|inline-code|frontmatter|footref|barelink|footnote/.test(name)) return;
         if (/formatting-link-start/.test(name)) embedded = /formatting-embed/.test(name);
-        else if (/formatting-link-end/.test(name)) { if (!embedded) ends.add(node.to); }
+        else if (/formatting-link-end/.test(name)) { if (!embedded) ends.set(node.to, node.from); }
         else if (/formatting-link-string/.test(name)) {
           if (state.sliceDoc(node.from, node.to) === '(') { target = null; return; }
-          if (target && !image && !/^<?(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) ends.add(node.to);
+          if (target && !image && !/^<?(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) ends.set(node.to, close);
           target = null;
-        } else if (/formatting-link(?:_|$)|formatting-image/.test(name)) image = /image/.test(name);
+        } else if (/formatting-link(?:_|$)|formatting-image/.test(name)) { image = /image/.test(name); close = node.from; }
         else if (/string_url/.test(name)) target = (target || '') + state.sliceDoc(node.from, node.to).trim();
       } });
     }
-    return Decoration.set([...ends].sort((a, b) => a - b).map(end => indicator.range(end)));
+    return Decoration.set([...ends].flatMap(([end, start]) => [tail.range(start, end), indicator.range(end)]), true);
   };
   plugin.registerEditorExtension(ViewPlugin.fromClass(class {
     constructor(view) { this.shown = shown(view.state); this.decorations = build(view); }
@@ -4504,7 +4505,7 @@ function prismeOptions(source, configPath = '') {
   if (tag && !PRISME_TAG_VALUE.test(tag)) throw Error('Use a valid tag without spaces in tags, such as project or project/idea, or none.');
   notePropertyNames(fields[PRISME_PROPERTIES_FIELD]);
   if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? 'true').toLowerCase())) throw Error('Use corrective-paste: true or corrective-paste: false.');
-  for (const field of PRISME_SWITCHES) if (!['true', 'false'].includes((fields[field] ?? 'true').toLowerCase())) throw Error('Use ' + field + ': true or ' + field + ': false.');
+  for (const field of PRISME_SWITCHES) if (field in fields && !['true', 'false'].includes(fields[field].toLowerCase())) throw Error('Invalid field ' + field + '. Use true or false.');
   if (!['true', 'false'].includes((fields[PRISME_LOCK_FIELD] ?? 'false').toLowerCase())) throw Error('Use lock: true or lock: false.');
   const menu = (fields[PRISME_MENU_FIELD] ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(menu)) throw Error('Use menu: true or menu: false.');
@@ -5695,7 +5696,7 @@ class StatusMenu {
 class ElementBars {
   constructor(plugin) {
     this.plugin = plugin; this.app = plugin.app;
-    this.active = plugin.readBarsStorage('state') !== 'false';
+    this.active = plugin.savedInterface('sequence-on');
     this.left = new BarStrip(this, 'left', 'bookmarks', 'bookmarks');
     this.right = new BarStrip(this, 'right', SEARCH_VIEW, 'global-search');
     this.syncButtons = new SyncButtons(this);
@@ -5720,7 +5721,7 @@ class ElementBars {
   }
   setActive(active) {
     if (active === this.active) return;
-    this.plugin.writeBarsStorage('state', active ? null : 'false');
+    this.plugin.writeBarsStorage('state', active ? 'true' : 'false');
     if (!this.ready) { this.active = active; return; }
     this.plugin.rememberRibbon?.(); this.plugin.rememberRibbon = null;
     if (active) { this.active = true; this.show(); }
@@ -5774,13 +5775,8 @@ class ElementBars {
     this.restoreNative(this.nativeItems());
     this.plugin.writeBarsStorage('previous', null);
     this.clear();
-    const ribbon = this.app.workspace.leftRibbon;
-    for (const button of this.viewRibbons || []) {
-      const item = ribbon?.items?.find(item => item.buttonEl === button);
-      if (item) ribbon.removeRibbonAction?.(item.id);
-      button.remove();
-    }
-    this.viewRibbons = null;
+    for (const button of [...(this.viewRibbons || []), ...(this.ownRibbons?.values() || [])]) this.dropRibbon(button);
+    this.viewRibbons = this.ownRibbons = null;
   }
   unload() {
     this.plugin.rememberRibbon = null;
@@ -5809,6 +5805,31 @@ class ElementBars {
     this.left.label(button, 'Prisme');
     this.statusMenu.paint();
   }
+  ownButton(button, key) {
+    button.dataset.prismeButton = key;
+    button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') this.paintOwnButton(button, true); });
+    button.addEventListener('pointerleave', () => this.paintOwnButton(button, false));
+    return button;
+  }
+  syncOwnRibbons() {
+    const { plugin } = this, previous = this.ownRibbons || new Map(), next = new Map();
+    const moved = [...previous.keys()].join() !== plugin.buttons.map(({ number }) => BARS_BUTTON + number).join();
+    if (moved && this.ready) { plugin.rememberRibbon?.(); plugin.rememberRibbon = null; }
+    for (const { number, name, icon } of plugin.buttons) {
+      const key = BARS_BUTTON + number, button = previous.get(key) || this.ownButton(plugin.addRibbonIcon(icon, key, () => plugin.runButton(number)), key);
+      plugin.setRibbonLabel(button, name);
+      this.paintOwnButton(button, button.matches(':hover'));
+      next.set(key, button);
+    }
+    for (const [key, button] of previous) if (!next.has(key)) this.dropRibbon(button);
+    this.ownRibbons = next;
+    if (moved && this.ready) plugin.initializeRibbon();
+  }
+  dropRibbon(button) {
+    const ribbon = this.app.workspace.leftRibbon, item = ribbon?.items?.find(item => item.buttonEl === button);
+    if (item) ribbon.removeRibbonAction?.(item.id);
+    button.remove();
+  }
   paintOwnButton(button, over) {
     const own = this.plugin.buttons.find(({ number }) => BARS_BUTTON + number === button.dataset.prismeButton);
     const icon = own && (over ? own.hover : own.icon);
@@ -5825,10 +5846,7 @@ class ElementBars {
       const key = BARS_BUTTON + number;
       let button = previous.get(key);
       if (!button) {
-        const created = button = left.button(icon, () => plugin.runButton(number));
-        created.dataset.prismeButton = key;
-        created.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') this.paintOwnButton(created, true); });
-        created.addEventListener('pointerleave', () => this.paintOwnButton(created, false));
+        button = this.ownButton(left.button(icon, () => plugin.runButton(number)), key);
       }
       left.label(button, name);
       this.paintOwnButton(button, button.matches(':hover'));
@@ -5836,6 +5854,7 @@ class ElementBars {
     }
     for (const [name, button] of previous) if (!next.has(name)) button.remove();
     left.buttons = next;
+    this.syncOwnRibbons();
     this.arrange();
   }
   get locked() { return !!this.active && !!this.plugin.controls?.locked; }
@@ -5981,16 +6000,18 @@ module.exports = class Prisme extends Plugin {
     config[PRISME_PASTE_FIELD] = !paste || (prismeValue(paste, PRISME_PASTE_FIELD) || '').toLowerCase() !== 'false';
     for (const field of PRISME_SWITCHES) {
       const line = blocks.map(({ source }) => prismeLine(source, field)).find(Boolean);
-      config[field] = !line || (prismeValue(line, field) || '').toLowerCase() !== 'false';
+      const value = line && (prismeValue(line, field) || '').toLowerCase();
+      config[field] = value === 'true' || value !== 'false' && !!this.typing && this.switchActive(field);
     }
+    const kept = number => this.typing ? this.buttons.filter(button => button.number === number) : [];
     config.buttons = PRISME_BUTTON_NUMBERS.flatMap(number => {
       const names = prismeButtonFields(number);
       for (const { source, path } of blocks) {
         const lines = names.map(field => prismeLine(source, field));
         if (!lines.some(Boolean)) continue;
-        try { return [{ ...prismeButton(ProfileSettings.fields(lines.filter(Boolean).join('\n'), names), number), line: lines.at(-1) || '', path }]; } catch (_) { return []; }
+        try { return [{ ...prismeButton(ProfileSettings.fields(lines.filter(Boolean).join('\n'), names), number), line: lines.at(-1) || '', path }]; } catch (_) { return kept(number); }
       }
-      return [];
+      return kept(number);
     });
     return config;
   }
@@ -6057,8 +6078,8 @@ module.exports = class Prisme extends Plugin {
     const { workspace } = this.app, linksChanged = this.indicators !== indicators, lookChanged = this.appearance !== appearance;
     if (!linksChanged && !lookChanged) return;
     this.indicators = indicators; this.appearance = appearance;
-    this.writeBarsStorage('indicators', indicators ? null : 'false');
-    this.writeBarsStorage('appearance', appearance ? null : 'false');
+    this.writeBarsStorage('indicators', indicators ? 'true' : null);
+    this.writeBarsStorage('appearance', appearance ? 'true' : null);
     this.paintSwitches();
     if (linksChanged) {
       workspace.updateOptions?.();
@@ -6070,6 +6091,7 @@ module.exports = class Prisme extends Plugin {
     const state = JSON.stringify(buttons);
     if (this.buttonState === state) return;
     this.buttonState = state;
+    this.writeBarsStorage('buttons', buttons.length ? buttons : null);
     const previous = this.buttons;
     this.buttons = buttons;
     for (const { number } of previous) if (!buttons.some(button => button.number === number)) this.removeCommand(BARS_BUTTON + number);
@@ -6098,6 +6120,9 @@ module.exports = class Prisme extends Plugin {
       await this.refuseLinkCycle(this.prismePage, field);
       await SearchPlugin.nativeTools.openAction(this.app, field, button.line, button.path);
     } catch (error) { new ElementNotice(prismeMessage(error.message)); }
+  }
+  switchActive(field) {
+    return field === PRISME_INDICATORS_FIELD ? this.indicators : field === PRISME_APPEARANCE_FIELD ? this.appearance : this.interfaceActive();
   }
   changePrismeSwitch(field, active) {
     const value = active ? 'true' : 'false', choice = { [field]: value };
@@ -6633,6 +6658,11 @@ module.exports = class Prisme extends Plugin {
     const manager = this.app.plugins, beta = manager?.getPlugin?.('prisme-beta');
     return !!(beta && beta._loaded !== false || manager?.enabledPlugins?.has?.('prisme-beta'));
   }
+  savedInterface(used) {
+    const state = this.readBarsStorage('state') || (this.readBarsStorage(used) ? 'true' : 'false');
+    this.writeBarsStorage('state', state);
+    return state === 'true';
+  }
   interfaceActive() {
     return this.bars ? this.bars.active : !this.mobileInterfaceOff;
   }
@@ -6715,17 +6745,22 @@ module.exports = class Prisme extends Plugin {
     return Object.entries(saved || {}).find(([id]) => id.startsWith('daily-notes:'))?.[1];
   }
   raisePageRibbon(saved, listed, daily) {
-    const flag = this.bars.active ? 'page-on' : 'page-off';
+    const flag = this.bars.active ? 'page-after' : 'page-off';
     if (this.readBarsStorage(flag)) return saved;
     this.writeBarsStorage(flag, true);
     if (!saved) return saved;
+    const id = button => button && listed.find(item => item.buttonEl === button)?.id;
+    if (this.bars.active) {
+      const page = id(this.pageRibbon), create = id(this.createRibbon);
+      if (!saved.includes(page) || !saved.includes(create)) return saved;
+      const order = saved.filter(id => id !== page);
+      order.splice(order.indexOf(create) + 1, 0, page);
+      return order;
+    }
     const [home, favorite, access] = this.optionalRibbons, create = this.createRibbon, search = this.search?.insertRibbon;
     const inserts = [this.welcome?.insertRibbon, this.clock?.insertRibbon];
     const controls = [this.controls?.copyRibbon, this.controls?.positionRibbon, this.controls?.lockRibbon];
-    const previous = this.bars.active
-      ? [home, favorite, access, search, create, ...inserts, ...controls, ...(this.bars.viewRibbons || []), this.pageRibbon, this.backRibbon, this.advanceRibbon]
-      : [home, favorite, access, this.pageRibbon, daily?.buttonEl, ...inserts, search, create, ...controls, this.backRibbon, this.advanceRibbon];
-    const id = button => button && listed.find(item => item.buttonEl === button)?.id;
+    const previous = [home, favorite, access, this.pageRibbon, daily?.buttonEl, ...inserts, search, create, ...controls, this.backRibbon, this.advanceRibbon];
     const ids = previous.map(id).filter(id => saved.includes(id)), page = id(this.pageRibbon), target = id(search);
     if (!saved.includes(page) || !saved.includes(target) || saved.filter(id => ids.includes(id)).some((id, index) => id !== ids[index])) return saved;
     const order = saved.filter(id => id !== page);
@@ -6766,7 +6801,7 @@ module.exports = class Prisme extends Plugin {
     const desktop = this.bars && !this.bars.active;
     const former = [this.pageRibbon, home, favorite, access, ...inserts, search, create, ...controls, this.backRibbon, this.advanceRibbon];
     const buttons = (this.bars?.active
-      ? [home, favorite, access, ...inserts, this.pageRibbon, search, ...controls, create, ...(this.bars.viewRibbons || []), this.backRibbon, this.advanceRibbon]
+      ? [home, favorite, access, ...inserts, search, ...controls, create, this.pageRibbon, ...(this.bars.viewRibbons || []), this.backRibbon, this.advanceRibbon, ...(this.bars.ownRibbons?.values() || [])]
       : desktop ? [home, favorite, access, ...inserts, this.pageRibbon, search, ...controls, create, this.backRibbon, this.advanceRibbon]
         : [this.pageRibbon, home, favorite, access, ...inserts, search, ...controls, create, this.backRibbon, this.advanceRibbon]).filter(Boolean);
     const items = buttons.map(button => ribbon.items.find(item => item.buttonEl === button)).filter(Boolean);
@@ -6893,6 +6928,7 @@ module.exports = class Prisme extends Plugin {
     await this.whenNotesIndexed();
     this.conflictReady = true;
     this.refreshPrismePage();
+    await this.refreshPrismeConfig();
   }
   initializeHotkeyOrder() {
     const root = this.app.setting?.modalEl || this.app.setting?.containerEl;
@@ -7019,7 +7055,7 @@ module.exports = class Prisme extends Plugin {
   setMobileRibbon(active) {
     if (active === this.interfaceActive()) return;
     this.rememberRibbon?.(); this.rememberRibbon = null;
-    this.writeBarsStorage('state', active ? null : 'false');
+    this.writeBarsStorage('state', active ? 'true' : 'false');
     this.mobileInterfaceOff = !active;
     this.initializeRibbon();
     this.app.nativeChrome?.requestPost?.();
@@ -7178,14 +7214,14 @@ module.exports = class Prisme extends Plugin {
   async onload() {
     if (this.prefersBeta()) return;
     this.buttons = [];
-    this.indicators = this.readBarsStorage('indicators') !== 'false';
-    this.appearance = this.readBarsStorage('appearance') !== 'false';
+    this.indicators = this.readBarsStorage('indicators') === 'true';
+    this.appearance = this.readBarsStorage('appearance') === 'true';
     this.controlChange = Promise.resolve(); this.unsavedNotes = new WeakMap(); this.ignoredPages = [];
     this.prismeVersionLabel = this.manifest.id === 'prisme-beta' ? 'Prisme Beta ' + this.manifest.version.replace(/-beta$/, '') : 'Prisme ' + this.manifest.version;
     this.ribbonOrder = await this.loadRibbonOrder();
     if (this.prefersBeta()) return;
     if (!require('obsidian').Platform?.isMobile) { this.bars = new ElementBars(this); this.register(() => this.bars.unload()); }
-    else this.mobileInterfaceOff = this.readBarsStorage('state') === 'false';
+    else this.mobileInterfaceOff = !this.savedInterface('sequence-mobile');
     this.register(() => this.clearSwitches());
     this.searchPane = new SearchPane(this);
     this.navigationLeaves = new WeakMap();
@@ -7201,9 +7237,12 @@ module.exports = class Prisme extends Plugin {
     this.registerEvent(this.app.workspace.on('editor-change', (editor, { file } = {}) => {
       if (!file || !this.configPaths?.includes(file.path)) return;
       this.unsavedNotes.set(file, editor.getValue());
+      clearTimeout(this.typing);
+      this.typing = window.setTimeout(() => { this.typing = null; this.refreshPrismeConfig(); }, 2000);
       this.refreshPrismeConfig();
     }));
     this.register(() => clearTimeout(this.prismePageTimer));
+    this.register(() => clearTimeout(this.typing));
     [this.backRibbon, this.advanceRibbon] = FOLDER_STEPS.map((step, index) => {
       const ribbon = this.addRibbonIcon(step.icon, step.label, event => {
         const button = event?.currentTarget || ribbon;
@@ -7259,6 +7298,7 @@ module.exports = class Prisme extends Plugin {
       this.refreshPrismePage();
       this.searchPane.start();
       if (this.appearance) this.startAppearance();
+      this.updateButtons(this.readBarsStorage('buttons') || []);
       if (this.bars) this.bars.start(); else this.initializeRibbon();
       this.mobileReady = true; this.initializeNativeNavbar(); this.initializeHotkeyOrder();
       this.updateNavigation();
