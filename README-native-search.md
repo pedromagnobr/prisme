@@ -39,7 +39,7 @@ The box works in reading view and in Live Preview, with the cursor outside the b
 | `inverted` | `true` shows the results above the box | Missing: `false` |
 | `elements` | Available buttons and their order | [Default list](#default-buttons) |
 | `home` | Internal or external destination of Home | On click: Home not set |
-| `favorite` | Note, link, protocol or command chosen by you | Prisme page in the Obsidian community |
+| `favorite` | Note, link, protocol or command chosen by you | https://pedromx.com/prisme |
 | `n1` to `n6` | Notes of the buttons `n1` to `n6`, internal links only | Required if the button is in `elements` |
 | `u1` to `u6` | Addresses of the buttons `u1` to `u6`, external links only | Required if the button is in `elements` |
 | `profile` | Name of the model or reference to another block | Uses the local values |
