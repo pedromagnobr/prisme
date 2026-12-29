@@ -240,18 +240,22 @@ A link to an `obsidian://` address written in a note, such as `[New note](obsidi
 
 On desktop, Prisme arranges the two bars on the left:
 
-- **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. This order is fixed. Tabs from other plugins come after them.
+- **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. Tabs from other plugins come after them.
 - **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Prisme, which is hidden at first, Insert native search, Insert welcome, Insert transparent clock, copiers, positioning, lock and Create new note. The other Obsidian and plugin buttons come after them.
 
 The ribbon order is applied once, also for people who already used Prisme. After that, your own order applies: drag the buttons wherever you want. It is kept in Obsidian, on each device, outside the Prisme note and without a `data.json`.
 
 Some ribbon buttons are hidden at first: File explorer, Bookmarks and Search, which come after Create new note, plus Previous note and Next note, at the end, and Prisme, right above Native search. To show them, right-click an empty space in the ribbon and check the ones you want. Obsidian's own daily note button is also hidden and leaves that menu, because Daily note is already in the top bar.
 
+With Prisme [unlocked](#lock), the top bar is yours to arrange: drag the buttons to change their order and add tabs from other panels by dragging them there. The six Prisme buttons cannot leave the bar or go to another window; the tabs you added can. With Prisme locked, the bar does not change, and clicks still work. The order is kept on each device.
+
+**Search** always opens the Obsidian search in the right sidebar, and the next click collapses that sidebar. The command, the hotkey and clicking a tag also open the search on the right. Bookmarks stay on the left. On phones, the same applies to the Search button in the navigation bar.
+
 The file explorer does not appear in the top bar. To open it with a click, check **File explorer** in the ribbon, as above.
 
 With the left sidebar collapsed, Obsidian hides the top bar too. Hotkeys and commands still work.
 
-To go back to the previous bars, set `modified-interface: false` in the Prisme element of the [Prisme note](#prisme-note). The bars return to how they were, and Prisme leaves only two buttons visible in the ribbon: Prisme and Lock. The arrangement of the new ribbon is kept for when you turn it on again.
+To go back to the previous bars, set `modified-interface: false` in the Prisme element of the [Prisme note](#prisme-note). The bars return to how they were, the Obsidian search returns to the left sidebar if Prisme was the one that moved it, and Prisme leaves only two buttons visible in the ribbon: Prisme and Lock. The arrangement of the new ribbon is kept for when you turn it on again.
 
 ### Ribbon buttons
 
@@ -275,7 +279,7 @@ Your choice to show or hide each button is also kept when you update the plugin,
 
 Starting with Obsidian 1.16 for mobile, with the native interface turned on, the bars accept commands. Prisme sets:
 
-- **Navigation bar:** Prisme, Daily note, Previous note, Next note, Bookmarks and Search in all files. Buttons that do not fit the width of the screen go into the **•••** menu.
+- **Navigation bar:** Prisme, Daily note, Previous note, Next note, Bookmarks and Search in all files. Buttons that do not fit the width of the screen go into the **•••** menu. Search opens the search in the right sidebar.
 - **Editor toolbar**, above the keyboard: Commands, Insert welcome, Insert transparent clock and Insert native search. The buttons you already had come next, in the same order. This also applies to tablets.
 - **Pull down:** **Prisme: Open home**. This default is applied once on each device, with `modified-interface` on, and an action you have already chosen is kept. To change it, open the Obsidian settings and go to **Interface**.
 - **Obsidian Sync in the header**, on Android phones only: when Sync is connected, its button, with the sync status, replaces the right sidebar button, before the three dots, and leaves the inside of that sidebar. To open the right sidebar, swipe from right to left. Without Sync, the header does not change.
@@ -347,7 +351,7 @@ The padlock button in the ribbon locks or unlocks. Locking prevents accidental c
 | Button | `lock` | What it does |
 | --- | --- | --- |
 | Unlocked, with the open padlock | `false` | Everything can be edited. It is the default, also without the field or without a marked note |
-| Locked, with the closed padlock | `true` | Prevents editing and deleting the other elements in the editor |
+| Locked, with the closed padlock | `true` | Prevents editing and deleting the other elements in the editor and changing the [top bar](#desktop-bars) on desktop |
 
 The button also follows what you change directly in the note. The **Prisme: Lock/Unlock** command does the same and accepts a hotkey. When locked:
 
