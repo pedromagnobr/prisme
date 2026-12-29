@@ -39,7 +39,7 @@ The block renders in reading view, in Live Preview with the cursor outside it an
 | `text` | Formatted text and links below the icon; `none` hides it | No phrase |
 | `short-text` | Shorter text, used on mobile or when the main one does not fit | No short text |
 | `left-png` | PNG image from the vault or `none` | No image on the left |
-| `icon` | One of the names in the list below or `none` | `sun` |
+| `icon` | One of the [names below](#icons), the name of any Obsidian icon or `none` | `sun` |
 | `right-png` | PNG image from the vault or `none` | No image on the right |
 | `inset` | `0` to `3`, or a pair such as `0-3`: moves the images closer to the icon | `0` |
 | `scale` | `100%`, `125%`, `150%`, `175%` or `200%`, or a pair such as `175%-150%`: size of the icon and the images | `175%-150%` |
@@ -56,13 +56,19 @@ If `icon` is empty or missing, the sun appears. `editing` uses the pencil, `read
 
 Use `icon: none` to hide the icon without reserving its height. `left-png: none` and `right-png: none` hide the respective images. These values are also inherited from the profile.
 
-The names of the Native search buttons that have an icon are accepted:
+The name of any icon that your Obsidian has is accepted, such as `heart`, `rocket` or `book-open`. The names are at [lucide.dev/icons](https://lucide.dev/icons). A very recent icon may not exist in Obsidian yet; in that case, the invalid icon message appears.
 
 ```text
-home, favorite, daily-note, tags, internal-link, external-link, attachments, quick-switcher, sidebar, settings, file-explorer, search, bookmarks, prisme, create, back, forward, previous, next, global-url
+icon: heart
 ```
 
-Also available are `reading`, `editing`, `note`, `url`, `vault`, `clock`, `clear`, `coffee`, `tea`, `sun`, `moon` and `h1` to `h6`. `h1` to `h6` use Obsidian's heading icons, `note` uses the sheet of paper, `url` uses the globe, `daily-note` uses the calendar and `clock` uses the clock. The names `date` and `time` are not accepted as icons in Welcome. The icons are decorative: they do not perform the actions of Native search. Coffee, tea, sun and moon use their own outline drawings; the others use the icons of the app. All of them follow the accent color of the theme. The name `prisme` uses Obsidian's native `pyramid` icon, with the same size, outline and accent color as the other icons.
+Prisme also has its own names, which take precedence when they match an Obsidian name. The names of the Native search buttons that have an icon are accepted:
+
+```text
+home, favorite, daily-note, tags, internal-link, external-link, attachments, quick-switcher, sidebar, settings, file-explorer, search, bookmarks, prisme, create, back, forward, previous, next, global-url, n1 to n6, u1 to u6
+```
+
+Also available are `reading`, `editing`, `note`, `url`, `vault`, `clock`, `clear`, `coffee`, `tea`, `sun`, `moon` and `h1` to `h6`. `h1` to `h6` use Obsidian's heading icons, `note` and `n1` to `n6` use the sheet of paper, `url` and `u1` to `u6` use the globe, `daily-note` uses the calendar and `clock` uses the clock. The names `date` and `time` are not accepted as icons in Welcome. The icons are decorative: they do not perform the actions of Native search. Coffee, tea, sun and moon use their own outline drawings; the others use the icons of the app. All of them follow the accent color of the theme. The name `prisme` uses Obsidian's native `pyramid` icon, with the same size, outline and accent color as the other icons.
 
 ```text
 icon: prisme
