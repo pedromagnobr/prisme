@@ -4315,7 +4315,7 @@ const PRISME_PROPERTIES_FIELD = 'properties';
 const PRISME_NOTE_PROPERTIES = [PRISME_TAG_FIELD, PRISME_DATE_FIELD, PRISME_MODIFIED_FIELD, PRISME_COPY_FIELD, PRISME_POSITION_FIELD];
 const PRISME_TAG_VALUE = /^(?!\d+$)[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~[\]\\\s]+$/;
 const PRISME_PASTE_FIELD = 'corrective-paste';
-const PRISME_BARS_FIELD = 'modified-bar';
+const PRISME_BARS_FIELD = 'modified-interface';
 const PRISME_LOCK_FIELD = 'lock';
 const PRISME_LOCK_NOTICE = 10000;
 const PRISME_STATE_NOTICE = 3000;
@@ -4404,7 +4404,7 @@ function prismeOptions(source, configPath = '') {
   if (tag && !PRISME_TAG_VALUE.test(tag)) throw Error('Use a valid tag without spaces in tags, such as project or project/idea, or none.');
   notePropertyNames(fields[PRISME_PROPERTIES_FIELD]);
   if (!['true', 'false'].includes((fields[PRISME_PASTE_FIELD] ?? 'true').toLowerCase())) throw Error('Use corrective-paste: true or corrective-paste: false.');
-  if (!['true', 'false'].includes((fields[PRISME_BARS_FIELD] ?? 'true').toLowerCase())) throw Error('Use modified-bar: true or modified-bar: false.');
+  if (!['true', 'false'].includes((fields[PRISME_BARS_FIELD] ?? 'true').toLowerCase())) throw Error('Use modified-interface: true or modified-interface: false.');
   if (!['true', 'false'].includes((fields[PRISME_LOCK_FIELD] ?? 'false').toLowerCase())) throw Error('Use lock: true or lock: false.');
   const menu = (fields[PRISME_MENU_FIELD] ?? 'true').toLowerCase();
   if (!['true', 'false'].includes(menu)) throw Error('Use menu: true or menu: false.');
@@ -5405,7 +5405,7 @@ module.exports = class Prisme extends Plugin {
       this.controls?.applyConfig(config, clicked);
       if (config.page || this.conflictReady) {
         this.bars?.setActive(config[PRISME_BARS_FIELD]);
-        this.arrangePhoneBar(config[PRISME_BARS_FIELD]);
+        this.arrangeMobile(config[PRISME_BARS_FIELD]);
       }
     } catch (_) {}
   }
@@ -6225,33 +6225,41 @@ module.exports = class Prisme extends Plugin {
   phoneBarCommands() {
     return [this.manifest.id + ':' + 'run', 'daily-notes', this.manifest.id + ':' + 'previous-note', this.manifest.id + ':' + 'next-note', 'bookmarks:open', 'global-search:open'];
   }
-  arrangePhoneBar(active = this.phoneBarFixed) {
-    const vault = this.app.vault, key = 'mobileNavbarCommands';
-    if (!require('obsidian').Platform?.isPhone || typeof vault.setConfig !== 'function') return;
-    const current = vault.getConfig?.(key);
-    if (!Array.isArray(current)) return;
-    const previous = this.readBarsStorage('phone');
-    this.phoneBarFixed = active;
-    if (active && !previous) this.writeBarsStorage('phone', current);
-    if (!active) this.writeBarsStorage('phone', null);
-    const next = active ? this.phoneBarCommands() : previous;
-    if (!next || current.join() === next.join()) return;
-    this.arrangingPhoneBar = true;
-    try { vault.setConfig(key, next); } finally { this.arrangingPhoneBar = false; }
-    this.app.nativeChrome?.requestPost?.();
+  arrangeToolbar(current) {
+    const list = this.app.mobileToolbar?.barEl ? 'editor:toolbar-commands' : 'command-palette:open';
+    const first = [list, ...['insert-welcome', 'insert-clock', 'insert-native-search'].map(id => this.manifest.id + ':' + id)];
+    return [...first, ...current.filter(id => !first.includes(id))];
   }
-  watchPhoneBar() {
-    if (!require('obsidian').Platform?.isPhone) return;
-    this.registerEvent(this.app.vault.on('config-changed', key => {
-      if (key === 'mobileNavbarCommands' && this.phoneBarFixed && !this.arrangingPhoneBar) this.arrangePhoneBar();
-    }));
+  arrangeMobile(active) {
+    const { app } = this, { vault } = app, platform = require('obsidian').Platform;
+    if (!this.mobileReady || !platform?.isMobile || typeof vault.getConfig !== 'function' || typeof vault.setConfig !== 'function') return;
+    const layouts = [{ key: app.mobileToolbar?.barEl ? 'mobileToolbarButtons' : 'mobileToolbarCommands', name: 'toolbar', arrange: current => this.arrangeToolbar(current) }];
+    if (platform.isPhone) layouts.push({ key: 'mobileNavbarCommands', name: 'phone', arrange: () => this.phoneBarCommands() });
+    for (const { key, name, arrange } of layouts) {
+      const current = vault.getConfig(key), previous = this.readBarsStorage(name), placed = name + '-placed';
+      if (!Array.isArray(current)) continue;
+      if (active) {
+        if (this.readBarsStorage(placed)) continue;
+        if (!Array.isArray(previous)) this.writeBarsStorage(name, current);
+        this.writeBarsStorage(placed, true);
+      } else {
+        this.writeBarsStorage(name, null);
+        this.writeBarsStorage(placed, null);
+      }
+      if (!active && !Array.isArray(previous)) continue;
+      const native = !active && name === 'phone' && previous.join() === arrange().join();
+      const next = active ? arrange(current) : native ? undefined : previous;
+      if (next && current.join() === next.join()) continue;
+      vault.setConfig(key, next);
+      if (name === 'toolbar') app.mobileToolbar?.update?.();
+      else app.nativeChrome?.requestPost?.();
+    }
   }
   initializeMobileDefaults() {
     if (!require('obsidian').Platform?.isPhone) return;
     const vault = this.app.vault, prefix = this.manifest.id + ':';
     if (!vault.config || typeof vault.getConfig !== 'function' || typeof vault.setConfig !== 'function') return;
     const defaults = {
-      mobileNavbarCommands: this.phoneBarCommands(),
       mobilePullAction: prefix + 'open-' + PRISME_DESTINATION_COMMANDS[0].field
     };
     for (const [key, value] of Object.entries(defaults)) {
@@ -6284,12 +6292,21 @@ module.exports = class Prisme extends Plugin {
       const restore = replace(commands, 'findCommand', find => function (id) { return hidden.has(id) ? undefined : find.call(this, id); });
       try { return original.apply(chrome, args); } finally { restore(); }
     });
-    const restorePress = typeof chrome.press === 'function' ? replace(chrome, 'press', original => (...args) => {
-      if (!active || args[0] !== 'navbar:command:' + this.manifest.id + ':run') return original.apply(chrome, args);
-      this.pressingPage = true;
-      try { return original.apply(chrome, args); } finally { this.pressingPage = false; }
+    const page = this.manifest.id + ':run';
+    const restoreMore = typeof chrome.getNavbarMoreButton === 'function' ? replace(chrome, 'getNavbarMoreButton', original => (...args) => {
+      if (!active) return original.apply(chrome, args);
+      const execute = id => active && id === page ? this.runPrismePage(true) : commands.executeCommandById(id);
+      const app = Object.create(this.app, { commands: { value: Object.create(commands, { executeCommandById: { value: execute } }) } });
+      return original.apply(Object.create(chrome, { app: { value: app } }), args);
     }) : null;
-    this.register(() => { active = false; restoreButtons(); restorePress?.(); });
+    const restorePress = chrome.commands instanceof Map ? replace(chrome.commands, 'get', original => button => {
+      if (active && button === 'navbar:command:' + page) {
+        this.pressingPage = true;
+        setTimeout(() => { this.pressingPage = false; }, 0);
+      }
+      return original.call(chrome.commands, button);
+    }) : null;
+    this.register(() => { active = false; this.pressingPage = false; restoreButtons(); restoreMore?.(); restorePress?.(); });
     this.refreshNativeNavbar();
   }
   nativeNavbarAvailability() {
@@ -6401,7 +6418,7 @@ module.exports = class Prisme extends Plugin {
       this.navigationReady = true;
       this.refreshPrismePage();
       if (this.bars) this.bars.start(); else this.initializeRibbon();
-      this.initializeMobileToolbar(); this.initializeMobileDefaults(); this.watchPhoneBar(); this.initializeNativeNavbar(); this.initializeHotkeyOrder();
+      this.initializeMobileToolbar(); this.initializeMobileDefaults(); this.mobileReady = true; this.initializeNativeNavbar(); this.initializeHotkeyOrder();
       this.updateNavigation();
       this.startPrismeConfig();
     });
