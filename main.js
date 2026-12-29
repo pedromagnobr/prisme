@@ -1,4 +1,5 @@
-const { Plugin, getIcon: stepIcon } = require('obsidian');
+const { Plugin, addIcon, getIcon: stepIcon } = require('obsidian');
+addIcon('prisme-global-url', '<g transform="scale(4.1667)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.61 3.34H3V20.65H20.3V13.03M14.77 3.34H20.3V8.88M20.3 3.34 10.61 13.03"/></g>');
 const FOLDER_STEPS = [
   { label: 'Previous note', icon: 'arrow-left', clicked: 'circle-arrow-left', ended: 'arrow-left-to-line' },
   { label: 'Next note', icon: 'arrow-right', clicked: 'circle-arrow-right', ended: 'arrow-right-to-line' }
@@ -221,7 +222,7 @@ const SEARCH_OPTIONS = [
   { name: 'create', action: 'create', label: 'Create new note', icon: 'plus', optional: true },
   { name: 'back', action: 'back', label: 'Back', icon: 'chevron-left', optional: true },
   { name: 'forward', action: 'forward', label: 'Forward', icon: 'chevron-right', optional: true },
-  { name: 'global-url', action: 'access', label: 'Open global URL', icon: 'square-arrow-out-up-left', optional: true },
+  { name: 'global-url', action: 'access', label: 'Open global URL', icon: 'prisme-global-url', optional: true },
   ...[1, 2, 3, 4, 5, 6].flatMap(number => [
     { name: 'n' + number, action: 'n' + number, label: 'Note ' + number, icon: 'file-text', optional: true },
     { name: 'u' + number, action: 'u' + number, label: 'URL ' + number, icon: 'globe', optional: true }
@@ -4472,7 +4473,7 @@ const SEARCH_COMMAND = 'global-search:open';
 const PRISME_ACCESS_COMMAND = 'Open global URL';
 const PRISME_CREATE_COMMAND = 'Create new note';
 const PRISME_CREATE_ICON = 'plus';
-const PRISME_ACCESS_ICON = 'square-arrow-out-up-left';
+const PRISME_ACCESS_ICON = 'prisme-global-url';
 const PRISME_LANGUAGE = 'prisme';
 const PRISME_FIELDS = ['home', 'favorite', 'global-url'];
 const PRISME_LINK_FIELDS = ['global-url', 'action'];
