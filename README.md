@@ -281,7 +281,7 @@ Prisme shows an icon next to links, in Live Preview, in Reading view and in Welc
 | Link | Icon |
 | --- | --- |
 | Internal, such as `[[My note]]` | Internal link |
-| Obsidian's own address, `obsidian://` | Link |
+| Obsidian's own address, `obsidian://` | Square with an arrow going in |
 | Other app addresses, such as `mailto:`, `tel:` or `spotify:` | Horizontal link |
 | Link that opens a [Native search](README-native-search.md) profile | Magnifying glass |
 | Website, with `http` or `https` | Obsidian's own |
@@ -295,7 +295,7 @@ To hide the Prisme icons, use **Turn off indicators** in the [status bar menu](#
 With `modified-appearance: true`, as in the note created by Prisme, it adjusts two details of Obsidian:
 
 - **Accent color:** text over the accent color becomes light or dark according to it, so that it is always readable.
-- **Expand icon:** the icon that opens the note of an embedded passage is aligned with its first line.
+- **Expand icon:** the icon that opens the note of an embedded passage is vertically centered on its first line, heading or text.
 
 To go back to the original, use **Turn off modified appearance** in the [status bar menu](#prisme-in-the-status-bar) or set `modified-appearance: false` in the Prisme element of the [Prisme note](#prisme-note).
 
