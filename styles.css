@@ -437,7 +437,7 @@ body.is-mobile .prisme-welcome:is([data-prisme-welcome-inset="0"], [data-prisme-
 body.is-mobile .prisme-welcome[data-prisme-welcome-nav-inset="0"] .prisme-welcome-phrase .prisme-search-generic-search .prisme-search-search-tools { width: min(var(--prisme-welcome-search-width, 100%), calc(100% - 16px)); }
 
 .prisme-welcome .prisme-welcome-phrase > .prisme-welcome-markdown:not(:has(.prisme-search-box)) { width: min(var(--prisme-welcome-search-width, 100%), 100%); max-width: min(var(--prisme-welcome-search-width, 100%), 100%); margin-inline: auto; overflow: hidden; }
-.prisme-welcome .prisme-welcome-markdown:not(:has(.prisme-search-box)) :is(p,h1,h2,h3,h4,h5,h6) { flex: 0 1 auto; min-width: 0; padding-inline-start: var(--prisme-welcome-icon-offset, 0px); padding-inline-end: 0; }
+.prisme-welcome .prisme-welcome-markdown:not(:has(.prisme-search-box)) :is(p,h1,h2,h3,h4,h5,h6) { flex: 0 1 auto; min-width: 0; padding-inline-start: 0; padding-inline-end: 0; }
 .prisme-welcome .prisme-welcome-markdown:not(:has(.prisme-search-box)) a:is(.prisme-search-search-link, .external-link) { display: inline; white-space: nowrap; }
 .prisme-welcome .prisme-welcome-markdown:not(:has(.prisme-search-box)) a:is(.prisme-search-search-link, .external-link)::after { position: static; display: inline-block; transform: none; vertical-align: -.1em; margin-inline-start: 3px; }
 .prisme-welcome .prisme-welcome-markdown:not(:has(.prisme-search-box)) a.prisme-welcome-link-truncated::after { display: none; }
