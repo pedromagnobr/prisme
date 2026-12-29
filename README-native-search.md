@@ -244,7 +244,7 @@ In `[[...]]` and `![[...]]` links, a destination without an extension or with th
 
 The h1–h6 filters keep the complete preview of the section, including subsections up to the next named heading of the same or a higher level. Searching for the heading itself can also show the complete section. Empty headings, such as a bare `#`, and the content directly under them are left out of the search and the preview. They do not block the named subsections that follow.
 
-The link, tag and attachment filters show the corresponding excerpts of each section, without limiting their number or the height of the preview. In a text search, if the direct content of the section has up to ten lines and 800 characters, the preview shows that complete content. Larger sections show the excerpts that prove the match. Lists, tables, date searches and type filters keep the specific selection. Results in the heading come first, followed by those that have the words on the same line and then by those that find them on different lines. Links and Markdown formatting remain complete; the expand button gives access to the original section.
+The link, tag and attachment filters show the corresponding excerpts of each section, without limiting their number or the height of the preview. When the link, tag or attachment is in the heading, as in `## Shopping #home`, the filter shows the section like the filter for that heading level: the complete preview, including subsections. In a text search, if the direct content of the section has up to ten lines and 800 characters, the preview shows that complete content. Larger sections show the excerpts that prove the match. Lists, tables, date searches and type filters keep the specific selection. Results in the heading come first, followed by those that have the words on the same line and then by those that find them on different lines. Links and Markdown formatting remain complete; the expand button gives access to the original section.
 
 More specific searches consider the start of the words: `relat` finds `relation`, and `data` does not find `metadata`. The words can appear in any order, on different lines or paragraphs of the direct content of the same section. The heading of the section itself takes part in the search. Content from different subsections, different rows of a table and different items of a list is not combined. The numbers of list items do not count as searchable content. A complete number, such as `2`, does not match `20` or `12`. Dates must appear without interruption: when you type `2026-12-02`, the preview does not include the other days of that month. Typing part of a date still works.
 
@@ -252,7 +252,7 @@ Each excerpt is shown only once. Complete previews do not repeat their subsectio
 
 Links to notes not yet created use the theme's unresolved link style. Notes that exist but are empty, or contain only properties and comments, receive the same lighter look. When you create or fill in the note, the style is updated. This check is cached to avoid unnecessary reads.
 
-When there are several results, long previews have a limited height; a single result appears larger. Use the up and down arrows, next to the edit and expand controls, to move through the content. Previews of link, tag and attachment filters, and those of short sections, appear whole, without this scrolling.
+When there are several results, long previews have a limited height; a single result appears larger. Use the up and down arrows, next to the edit and expand controls, to move through the content. Previews of link, tag and attachment filters, and those of short sections, appear whole, without this scrolling. A section with the link, tag or attachment in its heading follows the height of the h1–h6 filters. Each arrow is dimmed when there is no more content in its direction.
 
 Expanded embeds, such as `![[Note]]` and `![[Note#Heading]]`, keep the frame, identification, controls and access to the source provided by Obsidian. Hover hints are hidden throughout the search and its results. The controls of the box itself also have no hover hints.
 
@@ -283,7 +283,7 @@ The results appear in groups of 40, with **Show more** when needed. YAML propert
 - Only one filter can be active. Clicking another switches the selection; clicking the active one clears it.
 - Selecting a filter shows the results even without typed text.
 - `h1` to `h6` select the heading level; tags, links and attachments select the type of content.
-- The type filters show the corresponding excerpt or subheading, without repeating the whole section above it.
+- The type filters show the corresponding excerpt or subheading, without repeating the whole section above it. When the link, tag or attachment is in the heading itself, the content of the section also appears.
 - Without text or an active filter, the results area is hidden.
 - The X inside the box clears the search. The X in the row clears the filter. Escape clears the search.
 - The navigation buttons keep the search and the filter.
