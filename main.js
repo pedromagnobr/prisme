@@ -3654,7 +3654,7 @@ function noteDate(properties, name = 'created') {
 function options(source, configPath = '') {
   const raw = fields(source);
   const icon = (raw.icon || 'sun').toLowerCase();
-  if (icon !== 'none' && !Object.hasOwn(NATIVE_ICONS, icon) && !Object.hasOwn(DRAWINGS, icon) && !getIcon(icon)) throw Error('Invalid icon. Use none, a Prisme icon, such as reading, or any Obsidian icon, such as heart.');
+  if (icon !== 'none' && !Object.hasOwn(NATIVE_ICONS, icon) && !Object.hasOwn(DRAWINGS, icon) && !getIcon(icon)) throw Error('Invalid icon. Enter a native search icon, a built-in Obsidian icon or one of the following options: sun, moon, reading, editing, coffee, tea, note, URL, vault, clock, clear or none.');
   const insets = /^([0-3])(?:-([0-3]))?$/.exec(raw.inset ?? '0');
   if (!insets) throw Error('Use an inset from 0 to 3 or a pair such as inset: 0-1.');
   const inset = Number(insets[1]), tightInset = Number(insets[2] ?? insets[1]);
