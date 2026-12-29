@@ -4353,7 +4353,7 @@ const twoDigits = value => String(value).padStart(2, '0');
 const localDay = date => [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 const localMoment = date => localDay(date) + 'T' + [date.getHours(), date.getMinutes()].map(twoDigits).join(':');
 const PRISME_PAGE_NAMES = ['Prisme', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(number => 'Prisme-' + number)];
-const prismePageSource = ({ [PRISME_COPY_FIELD]: copy, [PRISME_POSITION_FIELD]: position, [PRISME_LOCK_FIELD]: lock }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\n' + PRISME_LOCK_FIELD + ': ' + lock + '\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nmenu: true\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\n' + PRISME_BARS_FIELD + ': true\nhome: [[Index]]\nfavorite: https://pedromx.com/en-US/obsidian\nglobal-url: [Open browser](https://pedromx.com/home-page)\naction: https://community.obsidian.md/plugins/prisme\n```\n';
+const prismePageSource = ({ [PRISME_COPY_FIELD]: copy, [PRISME_POSITION_FIELD]: position, [PRISME_LOCK_FIELD]: lock, [PRISME_BARS_FIELD]: modified = 'true' }, now = new Date()) => '---\ntags: configure\ncreated: ' + localDay(now) + '\nmodified: ' + localMoment(now) + '\ncopy: 0\nposition: 0\nprisme: true\n---\n```prisme\n' + PRISME_LOCK_FIELD + ': ' + lock + '\ninset: 0\nscale: 175%-150%\n' + PRISME_CALENDAR_FIELD + ': none\nmenu: true\nproperties: ' + PRISME_NOTE_PROPERTIES.join(', ') + '\ntags: draft\ncopy: ' + copy + '\nposition: ' + position + '\n' + PRISME_PASTE_FIELD + ': true\n' + PRISME_BARS_FIELD + ': ' + modified + '\nhome: [[Index]]\nfavorite: https://pedromx.com/en-US/obsidian\nglobal-url: [Open browser](https://pedromx.com/home-page)\naction: https://community.obsidian.md/plugins/prisme\n```\n';
 const PRISME_TOOLBAR_KEY = 'mobileToolbarOrder';
 const PRISME_TOOLBAR_VERSION = '1';
 const PRISME_DESTINATION_COMMANDS = [
@@ -4374,6 +4374,7 @@ const LOCKED = 'true';
 const LOCK_COMMAND = 'Lock';
 const LOCK_TOGGLE = 'Lock/Unlock';
 const LOCK_LABELS = { false: 'Unlocked', true: 'Locked' };
+const LOCK_ACTIONS = { false: 'Lock', true: 'Unlock' };
 const LOCK_ICONS = { false: 'lock-open', true: 'lock' };
 const POSITION_LABELS = {
   0: POSITION_COMMAND, 9: 'Position at end of note', 99: 'Positioning off', 999: 'Positioning disabled',
@@ -5305,20 +5306,34 @@ class SearchPane {
 class BarStrip {
   constructor(bars, side, view, core) {
     this.bars = bars; this.app = bars.app; this.side = side; this.view = view; this.core = core;
-    this.moved = new Set();
+    this.moved = new Set(); this.flashes = new WeakMap();
   }
   get split() { return this.app.workspace[this.side + 'Split']; }
   newLeaf() {
     const { workspace } = this.app;
     return this.side === 'left' ? workspace.getLeftLeaf(false) : workspace.getRightLeaf(false);
   }
-  button(icon, run, label = '') {
+  button(icon, run, label = '', flash = false) {
     const button = createDiv({ cls: 'clickable-icon prisme-bar-action' });
     require('obsidian').setIcon(button, icon);
     if (label) this.label(button, label);
-    button.addEventListener('click', () => { if (this.dropped !== button) run(); });
-    button.addEventListener('pointerdown', event => this.drag(event, button));
+    button.addEventListener('click', () => {
+      if (this.dropped === this.holder(button)) return;
+      if (flash) this.flash(button);
+      run();
+    });
+    button.addEventListener('pointerdown', event => this.drag(event, this.holder(button)));
     return button;
+  }
+  holder(button) { return button.closest('.prisme-bar-steps') || button; }
+  savedOrder() {
+    const saved = this.bars.plugin.readBarsStorage(BARS_ORDER[this.side]), [first, second] = BARS_STEPS;
+    return Array.isArray(saved) ? saved.filter(name => typeof name === 'string').map(name => name === second ? first : name).filter((name, index, order) => name !== first || order.indexOf(name) === index) : [];
+  }
+  flash(button) {
+    clearTimeout(this.flashes.get(button));
+    button.classList.add('is-active');
+    this.flashes.set(button, setTimeout(() => button.classList.remove('is-active'), FOLDER_STEP_CLICK));
   }
   label(button, label) {
     if (button.getAttribute('aria-label') === label) return;
@@ -5348,14 +5363,13 @@ class BarStrip {
     this.newLeaf()?.setViewState({ type: this.view });
   }
   sequence(tabs) {
-    const names = [...this.buttons.keys()], saved = this.bars.plugin.readBarsStorage(BARS_ORDER[this.side]);
-    const order = Array.isArray(saved) ? saved.filter(name => typeof name === 'string') : [];
+    const names = [...this.buttons.keys()], order = this.savedOrder();
     names.forEach((name, index) => { if (!order.includes(name)) order.splice(index ? order.indexOf(names[index - 1]) + 1 : 0, 0, name); });
     const waiting = [...tabs], shown = [];
     for (const name of order) {
       if (!name.startsWith(BARS_TAB)) {
         const button = this.buttons.get(name);
-        if (button && button.style.display !== 'none' && !shown.some(([, element]) => element === button)) shown.push([name, button]);
+        if (button && !shown.some(([, element]) => element === button)) shown.push([name, button]);
         continue;
       }
       const index = waiting.findIndex(header => this.tabName(header) === name);
@@ -5390,15 +5404,18 @@ class BarStrip {
     });
   }
   moveTo(element, x) {
+    const box = element => element.getBoundingClientRect(), visible = order => order.map(([, other]) => other).filter(other => box(other).width);
     const entry = this.shown.find(([, other]) => other === element);
     const others = this.shown.filter(other => other !== entry);
-    const index = others.filter(([, other]) => { const { left, width } = other.getBoundingClientRect(); return left + width / 2 < x; }).length;
+    let index = others.findLastIndex(([, other]) => { const { left, width } = box(other); return width && left + width / 2 < x; }) + 1;
+    while (index && index < others.length && !box(others[index][1]).width) index++;
     others.splice(index, 0, entry);
+    const before = visible(this.shown);
+    if (visible(others).every((other, index) => other === before[index])) return this.shown;
     return others;
   }
   save(shown) {
-    const names = shown.map(([name]) => name), saved = this.bars.plugin.readBarsStorage(BARS_ORDER[this.side]);
-    const previous = [...Array.isArray(saved) ? saved : [], ...this.buttons.keys()];
+    const names = shown.map(([name]) => name), previous = [...this.savedOrder(), ...this.buttons.keys()];
     previous.forEach((name, index) => { if (!names.includes(name)) names.splice(names.indexOf(previous[index - 1]) + 1, 0, name); });
     this.bars.plugin.writeBarsStorage(BARS_ORDER[this.side], names);
     this.arrange();
@@ -5475,6 +5492,7 @@ class SyncButtons {
   update() {
     const { workspace, internalPlugins } = this.app;
     this.watch(this.sync && internalPlugins.getPluginById?.('sync')?.statusBarEl);
+    this.bars.statusMenu.place(this.status, this.connected);
     const main = workspace.rightSidebarToggleButtonEl, hosts = new Set();
     if (this.connected && main) {
       hosts.add(main);
@@ -5536,6 +5554,56 @@ class SyncButtons {
     for (const host of [...this.entries.keys()]) this.remove(host);
   }
 }
+class StatusMenu {
+  constructor(bars) {
+    this.bars = bars; this.plugin = bars.plugin;
+  }
+  show() {
+    if (!this.element) {
+      const element = this.element = this.plugin.addStatusBarItem();
+      element.classList.add('mod-clickable', 'prisme-status');
+      require('obsidian').setIcon(element.createDiv('status-bar-item-segment').createSpan('status-bar-item-icon'), 'pyramid');
+      for (const name of ['click', 'contextmenu']) element.addEventListener(name, event => this.open(event));
+    }
+    this.element.style.display = '';
+    this.paint();
+  }
+  hide() {
+    this.place(null, false);
+    if (this.element) this.element.style.display = 'none';
+  }
+  get label() { return this.plugin.prismePage ? 'Prisme: Configured' : 'Prisme: Not configured'; }
+  paint() {
+    if (!this.element) return;
+    this.plugin.paintPageButton(this.element, true);
+    if (this.element.getAttribute('aria-label') !== this.label) elementTooltip(this.element, this.label, { placement: 'top' });
+  }
+  place(status, connected) {
+    if (this.status !== status) this.status?.classList.remove('prisme-status-replaced');
+    this.status = status;
+    if (!status) return;
+    if (status.classList.contains('prisme-status-replaced') !== connected) status.classList.toggle('prisme-status-replaced', connected);
+    if (this.element && status.isConnected && status.nextElementSibling !== this.element) status.after(this.element);
+  }
+  open(event) {
+    const { Menu } = require('obsidian'), { plugin } = this, { controls } = plugin, menu = Menu.forEvent(event);
+    event.preventDefault();
+    menu.setParentElement?.(this.element);
+    menu.addSections?.(['status', 'info', 'global']);
+    const add = (section, title, icon, run) => menu.addItem(item => item.setSection(section).setTitle(title).setIcon(icon).onClick(run));
+    menu.addItem(item => {
+      item.setSection('status').setTitle(this.label).setIsLabel(true);
+      item.removeIcon?.();
+      item.titleEl?.classList.add('u-small');
+    });
+    const state = controls.locked ? 'true' : 'false';
+    add('status', LOCK_ACTIONS[state], controls.locked ? LOCK_ICONS.false : LOCK_ICONS.true, () => plugin.changePrismeControl(PRISME_LOCK_FIELD, true));
+    add('info', 'Configure', 'settings', () => plugin.openPrismePage(true).catch(error => new ElementNotice(prismeMessage(error.message))));
+    add('global', 'Copiers', controls.copyIcon(), () => plugin.changePrismeControl(PRISME_COPY_FIELD, true));
+    add('global', 'Positioning', controls.positionIcon(), () => plugin.changePrismeControl(PRISME_POSITION_FIELD, true));
+    add('global', 'Turn off modified interface', 'panels-top-left', () => plugin.disablePrismeInterface());
+  }
+}
 class ElementBars {
   constructor(plugin) {
     this.plugin = plugin; this.app = plugin.app;
@@ -5543,6 +5611,7 @@ class ElementBars {
     this.left = new BarStrip(this, 'left', 'bookmarks', 'bookmarks');
     this.right = new BarStrip(this, 'right', SEARCH_VIEW, 'global-search');
     this.syncButtons = new SyncButtons(this);
+    this.statusMenu = new StatusMenu(this);
     this.openMenu = event => {
       const item = event.target === this.ribbonHost && plugin.dailyRibbon();
       if (item?.hidden) { this.dailyItem = item; this.dailyButton = item.buttonEl; item.buttonEl = null; }
@@ -5556,7 +5625,6 @@ class ElementBars {
     this.plugin.initializeRibbon();
     const { plugin, app: { workspace, internalPlugins } } = this;
     plugin.registerEvent(workspace.on('layout-change', () => this.arrange()));
-    for (const event of ['resize', 'active-leaf-change']) plugin.registerEvent(workspace.on(event, () => this.syncViews()));
     plugin.registerEvent(workspace.on('window-frame-change', () => this.updateSync()));
     const changed = internalPlugins?.on?.('change', () => this.arrange());
     if (changed) plugin.registerEvent(changed);
@@ -5569,6 +5637,7 @@ class ElementBars {
     this.plugin.rememberRibbon?.(); this.plugin.rememberRibbon = null;
     if (active) { this.active = true; this.show(); }
     else { this.hide(); this.active = false; }
+    this.plugin.paintPageButton(this.plugin.pageRibbon);
     this.plugin.initializeRibbon();
     this.plugin.updateNavigation();
   }
@@ -5580,20 +5649,21 @@ class ElementBars {
     const { plugin } = this;
     if (!plugin.readBarsStorage('previous')) plugin.writeBarsStorage('previous', Object.fromEntries(this.nativeItems().map(item => [item.id, !!item.hidden])));
     this.viewRibbons = BARS_VIEWS.map(([action, icon, label]) => plugin.addRibbonIcon(icon, label, () => this.open(action)));
-    const { left, right } = this;
+    const { left, right } = this, steps = createDiv('prisme-bar-steps');
+    for (const [index, step] of FOLDER_STEPS.entries()) {
+      const button = left.button(step.icon, () => { clickFolderStep(button, index); return plugin.openFolderStep(index, button.ownerDocument); }, step.label);
+      setFolderNavigationState(button, index, false);
+      steps.append(button);
+    }
     left.buttons = new Map([
       ['prisme', left.button('pyramid', () => plugin.runPrismePage(true))],
       ['daily-note', left.button('calendar-days', () => this.open('daily'), 'Daily note')],
-      ...FOLDER_STEPS.map((step, index) => {
-        const button = left.button(step.icon, () => { clickFolderStep(button, index); return plugin.openFolderStep(index, button.ownerDocument); }, step.label);
-        setFolderNavigationState(button, index, false);
-        return [BARS_STEPS[index], button];
-      }),
-      ['bookmarks', left.button('bookmark', () => this.openBookmarks(), 'Bookmarks')],
-      ['search', left.button('search', () => this.open('search'), 'Search')]
+      [BARS_STEPS[0], steps],
+      ['bookmarks', left.button('bookmark', () => this.openBookmarks(), 'Bookmarks', true)],
+      ['search', left.button('search', () => this.open('search'), 'Search', true)]
     ]);
     right.buttons = new Map([
-      ['search', right.button('search', () => this.open('search'), 'Search')],
+      ['search', right.button('search', () => this.open('search'), 'Search', true)],
       ['close', right.button('x', () => this.closeRight(), 'Close')]
     ]);
     this.ribbonHost = this.app.workspace.leftRibbon?.containerEl;
@@ -5601,6 +5671,7 @@ class ElementBars {
     this.ribbonHost?.addEventListener('contextmenu', this.closeMenu);
     right.buttons.get('search').addEventListener('contextmenu', event => this.closeOption(event, () => this.collapseRight()));
     right.buttons.get('close').addEventListener('contextmenu', event => this.closeOption(event, () => this.closeRight()));
+    this.statusMenu.show();
     this.syncPage();
     this.arrange();
     plugin.updateNavigation();
@@ -5635,6 +5706,7 @@ class ElementBars {
     this.left.clear();
     this.right.clear();
     this.syncButtons.clear();
+    this.statusMenu.hide();
     this.ribbonHost?.removeEventListener('contextmenu', this.openMenu, true);
     this.ribbonHost?.removeEventListener('contextmenu', this.closeMenu);
     this.ribbonHost = null;
@@ -5647,7 +5719,7 @@ class ElementBars {
     const button = this.left.buttons?.get('prisme');
     if (!button) return;
     this.left.label(button, 'Prisme');
-    this.plugin.paintPageButton(button);
+    this.statusMenu.paint();
   }
   get locked() { return !!this.active && !!this.plugin.controls?.locked; }
   get search() { return this.plugin.searchPane; }
@@ -5665,13 +5737,8 @@ class ElementBars {
   }
   syncViews() {
     if (!this.left.buttons) return;
-    const { left, right, search } = this, { leftSplit } = this.app.workspace;
-    const views = [[left, 'bookmarks', 'bookmarks', () => search.leaves(leftSplit, 'bookmarks').some(leaf => search.shows(leaf, leftSplit))], ...[left, right].map(strip => [strip, 'search', 'global-search', () => search.visible])];
-    for (const [strip, name, id, visible] of views) {
-      const button = strip.buttons.get(name);
-      button.style.display = search.enabled(id) ? '' : 'none';
-      button.classList.toggle('is-active', visible());
-    }
+    const views = [[this.left, 'bookmarks', 'bookmarks'], [this.left, 'search', 'global-search'], [this.right, 'search', 'global-search']];
+    for (const [strip, name, id] of views) strip.buttons.get(name).style.display = this.search.enabled(id) ? '' : 'none';
   }
   arrange() {
     if (!this.active || !this.left.buttons) return;
@@ -5755,7 +5822,7 @@ module.exports = class Prisme extends Plugin {
     this.refreshPrismeConfig();
     return page;
   }
-  paintPageButton(button, own = true) {
+  paintPageButton(button, own = !this.bars?.active) {
     button.classList.toggle('prisme-page-note', own && !!this.prismePage);
     button.classList.toggle('prisme-page-conflict', own && !!this.ignoredPages?.length);
   }
@@ -5835,6 +5902,27 @@ module.exports = class Prisme extends Plugin {
   changePrismeControl(field, announce = false) {
     this.controlChange = this.controlChange.then(async () => {
       if (await this.stepPrismeControl(field) && announce) this.controls.announce(field);
+    }).catch(error => { new ElementNotice(prismeMessage(error.message)); });
+    return this.controlChange;
+  }
+  disablePrismeInterface() {
+    const choice = { [PRISME_BARS_FIELD]: 'false' };
+    this.controlChange = this.controlChange.then(async () => {
+      await this.whenNotesIndexed();
+      let page = this.refreshPrismePage();
+      if (page) {
+        const blocks = this.prismeBlocks(await this.readSavedNote(page), page.path);
+        const owner = blocks.find(block => prismeLine(block.source, PRISME_BARS_FIELD)) || blocks[0];
+        if (!owner) throw new Error('The element is missing from the note ' + page.basename + '. Add it to change this option.');
+        await this.writePrismeFields(owner, choice);
+      } else {
+        const { file, created } = await this.preparePrismePage(choice);
+        if (!created) return;
+        page = file;
+        new ElementNotice('The note ' + page.basename + ' was created in the vault root with your choice.');
+      }
+      await this.refreshPrismeConfig(true);
+      new ElementNotice('Prisme: Modified interface turned off. To turn it on again, use modified-interface: true in the note ' + page.basename + '.', PRISME_LOCK_NOTICE);
     }).catch(error => { new ElementNotice(prismeMessage(error.message)); });
     return this.controlChange;
   }

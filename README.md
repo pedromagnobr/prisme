@@ -62,7 +62,7 @@ Other useful commands:
 - **Prisme: Lock/Unlock** [locks](#lock) or unlocks. All three commands save the choice in the [Prisme note](#prisme-note) and show a short notice with the new option.
 - **Prisme: Open global URL** (`Alt+F2`) opens the link in the [`global-url`](#global-url-home-and-favorite-fields) field of the Prisme element of the marked note. Without that field, it opens the first link of the note. Without a marked note, or without links in it, it opens [pedromx.com](https://pedromx.com).
 - **Prisme: Create new note** creates a note with Obsidian's default name and folder and opens it, like the `obsidian://new` link. It has no hotkey at first: choose one in the Obsidian settings, under **Hotkeys**.
-- **Prisme: Previous note** (`Alt+Page Up`) and **Prisme: Next note** (`Alt+Page Down`) open the previous and the next note of the same folder. At the last note, Next note continues to the first note of the next folder at the same level. At the first note, Previous note continues to the last note of the previous folder. Folders at the same level are those inside the same folder, in alphabetical order, and folders without notes are skipped. The folders in the vault root are not connected to each other. The note reopens as in Obsidian's own back and forward: where you were in it, or at the top if it has not been opened in that tab yet. When you click the button, the arrow appears inside a circle, in the same color. When there are no more notes, it points to a bar, is dimmed and the click does nothing.
+- **Prisme: Previous note** (`Alt+Page Up`) and **Prisme: Next note** (`Alt+Page Down`) open the previous and the next note of the same folder. At the last note, Next note continues to the first note of the next folder at the same level. At the first note, Previous note continues to the last note of the previous folder. Folders at the same level are those inside the same folder, in alphabetical order, and folders without notes are skipped. The folders in the vault root are not connected to each other. The note reopens as in Obsidian's own back and forward: where you were in it, or at the top if it has not been opened in that tab yet. When you click the button, the arrow appears inside a circle, in the same color. When there are no more notes, it points to a bar, is dimmed and the click does nothing; in the [top bar on desktop](#desktop-bars) and in the navigation bar on phones, it disappears.
 - **Prisme: Open home** (`Alt+Home`) and **Open favorite** (`Alt+End`) use the [`home` and `favorite`](#global-url-home-and-favorite-fields) fields of the marked note.
 - **Prisme: Open first note** to sixth and **Open first URL** to sixth use the fields `n1` to `n6` and `u1` to `u6` of the Native searches of the marked note.
 
@@ -100,7 +100,7 @@ action: https://community.obsidian.md/plugins/prisme
 
 `created` and `modified` receive the day and time of creation. With these defaults, every new note receives the tag `draft` and the other four properties. To add nothing, use `properties: none`.
 
-With a marked note, the button shows only **Prisme**, in the accent color.
+With a marked note, the button shows only **Prisme**, in the accent color. On desktop, with `modified-interface` on, the button keeps the normal color, and the [Prisme icon in the status bar](#prisme-in-the-status-bar) shows whether there is a marked note.
 
 All of Prisme's configuration lives in this note: there is no settings page and no `data.json`. Whatever you edit in it takes effect immediately. Without a marked note, the defaults apply.
 
@@ -113,7 +113,7 @@ If there is already a `Prisme` note in the root without the box checked:
 
 #### More than one marked note
 
-Only one note is in use: the one closest to the vault root. At the same depth, it is the first one in the order of the file explorer. While more than one is marked, the Prisme button turns red, and the Prisme element of the notes that are not in use shows the name of the one that is. When you unmark or delete the extra ones, everything returns to normal immediately.
+Only one note is in use: the one closest to the vault root. At the same depth, it is the first one in the order of the file explorer. While more than one is marked, the Prisme button turns red (on desktop, with `modified-interface` on, the Prisme icon in the status bar), and the Prisme element of the notes that are not in use shows the name of the one that is. When you unmark or delete the extra ones, everything returns to normal immediately.
 
 ### Prisme element
 
@@ -243,10 +243,15 @@ On desktop, Prisme arranges the two bars on the left and the right bar:
 - **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. Tabs from other plugins come after them.
 - **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Prisme, which is hidden at first, Insert native search, copiers, positioning, lock and Create new note. The other Obsidian and plugin buttons come after them.
 - **Right bar**, in the row of tabs of the right sidebar: Search and Close, which clears the search and collapses the sidebar. The other tabs come after them.
+- **Status bar**, at the bottom right: [Prisme](#prisme-in-the-status-bar), with a menu.
 
 The ribbon order is applied once, also for people who already used Prisme. After that, your own order applies: drag the buttons wherever you want. It is kept in Obsidian, on each device, outside the Prisme note and without a `data.json`.
 
 Some ribbon buttons are hidden at first: File explorer, Bookmarks and Search, which come after Create new note, plus Previous note and Next note, at the end, and Prisme, right above Native search. To show them, right-click an empty space in the ribbon and check the ones you want. That menu follows the same order as the ribbon. Obsidian's own daily note button is also hidden and leaves that menu, because Daily note is already in the top bar.
+
+In the top bar, **Previous note** disappears when there is no previous note, and **Next note** when there is no next one. The other buttons take up the space, and the arrow returns when there is a note to go to. If it disappears because of your click, that happens after one second, so that the next click does not land on the button beside it. The two arrows are a single block: they always stay together, nothing goes between them, and dragging one takes the other along, even when hidden.
+
+**Bookmarks** and **Search** light up for one second when clicked and do not stay lit while their panels are open.
 
 With Prisme [unlocked](#lock), the top bar is yours to arrange: drag the buttons to change their order and add tabs from other panels by dragging them there. The six Prisme buttons cannot leave the bar or go to another window; the tabs you added can. With Prisme locked, the bar does not change, and clicks still work. The order is kept on each device.
 
@@ -254,13 +259,27 @@ With Prisme [unlocked](#lock), the top bar is yours to arrange: drag the buttons
 
 **Search** and **Close**, in the right bar, never leave it or go to another window. Close clears the search text and collapses the sidebar; a second click on Search only collapses it and keeps the text. Right-clicking either one shows the **Close** option: on Close, it also clears the search; on Search, it only collapses the sidebar. Closing the search tab with the hotkey also only collapses the sidebar. With Prisme [unlocked](#lock), drag these two and the other tabs to change their order. With Prisme locked, the right bar does not change either, and clicks still work.
 
-**Obsidian Sync in the top right corner.** With Sync connected, its button, with the sync status, takes the place of the button that opens the right sidebar, next to the down arrow. Clicking it shows the Sync menu. It also appears in separate windows. To open the right sidebar, use Search or the Obsidian command that toggles that sidebar. Without Sync connected, the original button stays in place.
+**Obsidian Sync in the top right corner.** With Sync connected, its button, with the sync status, is to the left of the down arrow, and the button that opens the right sidebar is removed. The Sync icon also leaves the status bar, where Prisme is. Clicking it shows the Sync menu. It also appears in separate windows. To open the right sidebar, use Search or the Obsidian command that toggles that sidebar. Without Sync connected, the original button stays in place.
 
 The file explorer does not appear in the top bar. To open it with a click, check **File explorer** in the ribbon, as above.
 
+#### Prisme in the status bar
+
+The Prisme icon is at the bottom right: dimmed without a marked note and in the accent color with one. With more than one marked, it is red. Clicking it opens a menu that starts with **Prisme: Configured** or **Prisme: Not configured**:
+
+| Option | What it does |
+| --- | --- |
+| Lock or Unlock | The same as the padlock button |
+| Configure | Opens the Prisme note, or creates it, even when locked and with the `action` field |
+| Copiers | Moves to the next [copiers](#copiers) option |
+| Positioning | Moves to the next [positioning](#positioning) option |
+| Turn off modified interface | Saves `modified-interface: false` to the Prisme note without opening it. Without the note, it is created in the vault root with this option |
+
+Lock, Copiers and Positioning show a short notice with the new option. When you turn off the interface, the icon disappears too, and a notice explains how to turn it on again.
+
 With the left sidebar collapsed, Obsidian hides the top bar too. Hotkeys and commands still work.
 
-To go back to the previous bars, set `modified-interface: false` in the Prisme element of the [Prisme note](#prisme-note). The bars return to how they were, the Obsidian search returns to the left sidebar if Prisme was the one that moved it, the right sidebar button comes back, Search and Close leave the right bar, and Prisme leaves only two buttons visible in the ribbon: Prisme and Lock. The arrangement of the new ribbon is kept for when you turn it on again.
+To go back to the previous bars, use **Turn off modified interface** in the Prisme menu of the status bar or set `modified-interface: false` in the Prisme element of the [Prisme note](#prisme-note). The bars return to how they were, the Obsidian search returns to the left sidebar if Prisme was the one that moved it, the right sidebar button comes back, Search and Close leave the right bar, the Prisme icon leaves the status bar, the Sync icon returns to it, and Prisme leaves only two buttons visible in the ribbon: Prisme and Lock. The arrangement of the new ribbon is kept for when you turn it on again.
 
 ### Ribbon buttons
 
@@ -295,7 +314,7 @@ Both bars are arranged once on each device when `modified-interface` is `true`, 
 
 In the navigation bar, the Prisme button opens the Prisme note, or creates it if it does not exist. When the note is [locked](#lock), it does what the [`action`](#action-field) field says.
 
-There, Previous note and Next note are hidden when there is no note to go to, and return when there is one. Elsewhere, they remain visible and dimmed.
+There, Previous note and Next note are hidden when there is no note to go to, and return when there is one. The same applies to the [top bar on desktop](#desktop-bars). Elsewhere, they remain visible and dimmed.
 
 ### Copiers
 
