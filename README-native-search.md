@@ -100,7 +100,7 @@ To add a single button to the compact box, enter the element after `##`:
 !((Summary##daily-note|Custom text))
 ```
 
-The filters and shortcuts of `elements` are valid, except `home`, `favorite`, `n1` to `n6` and `u1` to `u6`.
+The filters and shortcuts of `elements` are valid, except `home`, `favorite`, `n1` to `n6` and `u1` to `u6`. `b1` to `b6` are also valid, as in `!((Summary##b1))`.
 
 Use `.here` instead of the name to refer to the note where the expression is written, as in `!((.here))`, `!((.here#main))` and `((.here#main|Custom text))`. `((.here))` creates a link with the name of the note itself.
 
@@ -165,6 +165,7 @@ These other buttons can be added to the list:
 - `back` and `forward` use Obsidian's own back and forward.
 - `global-url` opens the same link as the **Prisme: Open global URL** command. The destination is set only in the [Prisme element](README.md#global-url-home-and-favorite-fields).
 - `n1` to `n6` and `u1` to `u6` require the field with the same name.
+- `b1` to `b6` press [your buttons](README.md#your-buttons) 1 to 6, with the name and icon set in the Prisme element of the Prisme note. While the button does not exist, the search shows a notice in place of the box.
 
 ```text
 elements: previous, next, global-url, h1, n1, u1, tags

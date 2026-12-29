@@ -253,7 +253,8 @@ action-2: https://mail.google.com
 Replace the `1` with the number of the button, from `1` to `9` and, last, `0`.
 
 - **On desktop**, with `modified-interface` on, the button goes into the [ribbon](#desktop-bars), between Search and File explorer, in the order `1` to `9` and `0`. It is hidden at first: to show it, right-click an empty space in the ribbon and check it. Then drag it wherever you want. Changing its name or icon, or deleting the button and creating it again with the same number, does not change its place or whether it is checked.
-- **On any device**, each button has the command **Prisme: Press button 1**, with the icon you chose, and the [link](#links-to-the-shortcuts) `obsidian://prisme?button1`. On phones, add the command to the navigation bar, under **Interface**, in the Obsidian settings: there, it appears with the name you gave it.
+- **On any device**, each button has the command **Prisme: Press button 1**, with the icon you chose, and the [link](#links-to-the-shortcuts) `obsidian://prisme?button1`. On phones, add the command to the navigation bar, under **Interface**, in the Obsidian settings: there, it appears with the name you gave it. Without the native interface, on Android, you can also show the button in the [menu of the bottom bar](#android-without-the-native-interface).
+- **In [Native search](README-native-search.md)**, `b1` to `b6` place buttons 1 to 6 in the search box. In [Welcome](README-welcome.md), they also work as icons.
 
 If the name or the icon is missing, or if a value is not valid, the element shows a notice and only that button is left out.
 
@@ -279,8 +280,8 @@ Prisme shows an icon next to links, in Live Preview, in Reading view and in Welc
 
 | Link | Icon |
 | --- | --- |
-| Internal, such as `[[My note]]`, and `obsidian://` addresses | Internal link |
-| Other app addresses, such as `mailto:`, `tel:` or `spotify:` | Lightning bolt |
+| Internal, such as `[[My note]]`, and `obsidian://` addresses | Link |
+| Other app addresses, such as `mailto:`, `tel:` or `spotify:` | Horizontal link |
 | Link that opens a [Native search](README-native-search.md) profile | Magnifying glass |
 | Website, with `http` or `https` | Obsidian's own |
 
@@ -355,12 +356,12 @@ With `modified-interface: false`, only Prisme and Lock are visible. The other Pr
 The first time, the Prisme buttons are placed at the top of the ribbon. After that, your own order applies. Updating the plugin does not move the buttons you arranged.
 
 - **On desktop:** Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Prisme, Insert native search, copiers, positioning, lock, Create new note, Previous note and Next note.
-- **On phones and tablets:** Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Create new note, Previous note and Next note.
+- **On phones and tablets**, except [Android phones](#android-without-the-native-interface): Prisme, Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock, Create new note, Previous note and Next note.
 
 On phones and tablets with `modified-interface: true`, Home, Favorite and Open global URL are hidden by default, and the others are visible. These three use the marked note, like the corresponding commands. The Open global URL button shows the name of the link when the `global-url` field has one: with `global-url: [Obsidian](https://obsidian.md)`, it is called **Obsidian**. With only the address, or without the field, it remains **Open global URL**. To show or hide them:
 
 - On desktop, right-click an empty space in the ribbon and check the buttons you want.
-- On mobile, open the Obsidian settings, go to **Interface** and edit the items of the ribbon menu.
+- On mobile, with the native interface turned off, open the Obsidian settings, go to **Interface** and edit the items of the ribbon menu.
 
 Your choice to show or hide each button is also kept when you update the plugin, separately for the field on and off. The order and visibility of the buttons are stored on each device.
 
@@ -372,6 +373,16 @@ Starting with Obsidian 1.16 for mobile, with the native interface turned on, the
 - **Editor toolbar**, above the keyboard: Commands, Insert welcome, Insert transparent clock and Insert native search. The buttons you already had come next, in the same order. This also applies to tablets.
 - **Pull down:** **Prisme: Open home**. This default is applied once on each device, with `modified-interface` on, and an action you have already chosen is kept. To change it, open the Obsidian settings and go to **Interface**.
 - **Obsidian Sync in the header**, on Android phones only: when Sync is connected, its button, with the sync status, replaces the right sidebar button, before the three dots. The Sync button at the bottom of the right sidebar stays there, as in Obsidian. To open the right sidebar, swipe from right to left. Without Sync, the header does not change.
+
+#### Android without the native interface
+
+With Obsidian's native interface turned off on an Android phone and `modified-interface: true`, Prisme arranges the bars that Obsidian itself draws:
+
+- **Bottom bar:** the same buttons as the navigation bar with the native interface: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. Create new note and the menu button come next. Previous note and Next note disappear when there is nowhere to go. If you changed the navigation bar with the native interface turned on, your choice applies, with Create new note at the end.
+- **Menu:** follows the order of the [ribbon on desktop](#desktop-bars). After Create new note come Prisme, Daily note, Previous note, Next note, Bookmarks, Search, [your buttons](#your-buttons) and File explorer. Bookmarks, Search, your buttons and File explorer are hidden by default. The order is applied once; after that, yours applies.
+- **Header:** with Sync connected, its button is to the left of the three dots, in place of the reading view button, which stays inside the three dots. Without Sync, the reading view button stays.
+
+With `modified-interface: false`, the bars go back to Obsidian's own.
 
 In earlier versions of Obsidian, the navigation bar does not accept commands, and the first button of the editor toolbar is the Command palette.
 
