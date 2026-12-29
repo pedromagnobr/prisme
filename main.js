@@ -3553,7 +3553,8 @@ const INSERT = '```welcome\nprofile: none\nicon: sun\ntext: **Welcome**\nshort-t
 const NATIVE_ICONS = {
   reading: ['book-open'], editing: ['pencil'], note: ['file-text'], vault: ['vault'], clock: ['clock'],
   ...Object.fromEntries(Object.entries(SearchPlugin.nativeTools.icons).filter(([name]) => !/^[nu][1-6]$/.test(name))),
-  url: ['globe'], clear: ['x']
+  url: ['globe'], clear: ['x'],
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(level => ['h' + level, ['heading-' + level]]))
 };
 const DRAWINGS = {
   coffee: [['path', { d: 'M4 9h12v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z' }], ['path', { d: 'M16 10h1a3 3 0 0 1 0 6h-1M7 3v3M11 2v4M15 3v3M3 22h15' }]],
@@ -3653,7 +3654,7 @@ function noteDate(properties, name = 'created') {
 function options(source, configPath = '') {
   const raw = fields(source);
   const icon = (raw.icon || 'sun').toLowerCase();
-  if (icon !== 'none' && !Object.hasOwn(NATIVE_ICONS, icon) && !Object.hasOwn(DRAWINGS, icon)) throw Error('Invalid icon. Use none, sun, moon, reading, editing, coffee, tea, note, URL, vault, clock or an unnumbered native search icon.');
+  if (icon !== 'none' && !Object.hasOwn(NATIVE_ICONS, icon) && !Object.hasOwn(DRAWINGS, icon)) throw Error('Invalid icon. Use none, sun, moon, reading, editing, coffee, tea, note, URL, vault, clock, clear, h1 to h6 or a native search icon, except n1 to n6 and u1 to u6.');
   const insets = /^([0-3])(?:-([0-3]))?$/.exec(raw.inset ?? '0');
   if (!insets) throw Error('Use an inset from 0 to 3 or a pair such as inset: 0-1.');
   const inset = Number(insets[1]), tightInset = Number(insets[2] ?? insets[1]);
