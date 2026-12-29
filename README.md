@@ -282,13 +282,13 @@ Prisme shows an icon next to links, in Live Preview, in Reading view and in Welc
 | --- | --- |
 | Internal, such as `[[My note]]` | Internal link |
 | Obsidian's own address, `obsidian://` | Square with an arrow going in |
-| Other app addresses, such as `mailto:`, `tel:` or `spotify:` | Horizontal link |
+| Other app addresses, such as `mailto:`, `tel:` or `spotify:` | Square with an arrow going out |
 | Link that opens a [Native search](README-native-search.md) profile | Magnifying glass |
-| Website, with `http` or `https` | Obsidian's own |
+| Website, with `http` or `https` | Horizontal link |
 
-Internal links also show the icon in properties and in Bases.
+Links also show the icon in properties and in Bases.
 
-To hide the Prisme icons, use **Turn off indicators** in the [status bar menu](#prisme-in-the-status-bar) or set `indicators: false` in the Prisme element of the [Prisme note](#prisme-note). The external link arrow belongs to Obsidian and stays, also on app addresses.
+To hide the Prisme icons, use **Turn off indicators** in the [status bar menu](#prisme-in-the-status-bar) or set `indicators: false` in the Prisme element of the [Prisme note](#prisme-note). With them hidden, Obsidian's own external link arrow comes back, on websites and on app addresses.
 
 ### Modified appearance
 
