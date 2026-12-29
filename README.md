@@ -271,11 +271,11 @@ The Prisme icon is at the bottom right: dimmed without a marked note and in the 
 | --- | --- |
 | Lock or Unlock | The same as the padlock button |
 | Configure | Opens the Prisme note, or creates it, even when locked and with the `action` field |
-| Copiers | Moves to the next [copiers](#copiers) option |
-| Positioning | Moves to the next [positioning](#positioning) option |
+| Copiers | The same as the ribbon button, with the same name and icon, such as **Showing copiers**. See [Copiers](#copiers) |
+| Positioning | The same as the ribbon button, with the same name and icon, such as **Position at start of note**. See [Positioning](#positioning) |
 | Turn off modified interface | Saves `modified-interface: false` to the Prisme note without opening it. Without the note, it is created in the vault root with this option |
 
-Lock, Copiers and Positioning show a short notice with the new option. When you turn off the interface, the icon disappears too, and a notice explains how to turn it on again.
+Lock and Unlock show a short notice with the new state. When you turn off the interface, the icon disappears too, and a notice explains how to turn it on again.
 
 With the left sidebar collapsed, Obsidian hides the top bar too. Hotkeys and commands still work.
 
