@@ -287,7 +287,7 @@ Prisme shows an icon next to links, in Live Preview, in Reading view and in Welc
 | Link that opens a [Native search](README-native-search.md) profile | Magnifying glass |
 | Website, with `http` or `https` | Horizontal link |
 
-Links also show the icon in properties and in Bases.
+Links also show the icon in properties and in Bases. On phones and tablets, from Obsidian 1.16 on, the menu of the link button in the editor toolbar uses the same icons for **Add internal link** and **Add external link**.
 
 The broken link icon goes back to the internal link icon as soon as the destination is created, and comes back if it is deleted or renamed without updating the link. A link to a heading or block that does not exist, in a note that exists, keeps the internal link icon.
 
@@ -374,7 +374,7 @@ Your choice to show or hide each button is also kept when you update the plugin,
 Starting with Obsidian 1.16 for mobile, with the native interface turned on, the bars accept commands. Prisme sets:
 
 - **Navigation bar:** Prisme, Daily note, Previous note, Next note, Bookmarks and Search in all files. Buttons that do not fit the width of the screen go into the **•••** menu. Search opens the search in the right sidebar.
-- **Editor toolbar**, above the keyboard: Commands, Insert welcome, Insert transparent clock and Insert native search. The buttons you already had come next, in the same order. This also applies to tablets.
+- **Editor toolbar**, above the keyboard: Commands, Undo, Redo, Insert welcome, Insert transparent clock and Insert native search. The buttons you already had come next, in the same order. This also applies to tablets.
 - **Pull down:** **Prisme: Open home**. This default is applied once on each device, with `modified-interface` on, and an action you have already chosen is kept. To change it, open the Obsidian settings and go to **Interface**.
 - **Obsidian Sync in the header**, on Android phones only: when Sync is connected, its button, with the sync status, replaces the right sidebar button, before the three dots. The Sync button at the bottom of the right sidebar stays there, as in Obsidian. To open the right sidebar, swipe from right to left. Without Sync, the header does not change.
 
