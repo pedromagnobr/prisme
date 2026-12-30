@@ -281,12 +281,15 @@ Prisme shows an icon next to links, in Live Preview, in Reading view and in Welc
 | Link | Icon |
 | --- | --- |
 | Internal, such as `[[My note]]` | Internal link |
+| Broken internal link, when the destination note or file does not exist | Broken link |
 | Obsidian's own address, `obsidian://` | Square with an arrow going in |
 | Other app addresses, such as `mailto:`, `tel:` or `spotify:` | Square with an arrow going out |
 | Link that opens a [Native search](README-native-search.md) profile | Magnifying glass |
 | Website, with `http` or `https` | Horizontal link |
 
 Links also show the icon in properties and in Bases.
+
+The broken link icon goes back to the internal link icon as soon as the destination is created, and comes back if it is deleted or renamed without updating the link. A link to a heading or block that does not exist, in a note that exists, keeps the internal link icon.
 
 To hide the Prisme icons, use **Turn off indicators** in the [status bar menu](#prisme-in-the-status-bar) or set `indicators: false` in the Prisme element of the [Prisme note](#prisme-note). With them hidden, Obsidian's own external link arrow comes back, on websites and on app addresses.
 
