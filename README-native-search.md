@@ -124,6 +124,8 @@ The form without the exclamation mark opens the note and focuses an existing sea
 
 Without a custom name, `((Summary#main))` shows **Search in Summary**, using the name of the note without the folder, and `!((Summary#main))` shows the `text` field of the profile. With `|text`, both show exactly **text**, without a prefix.
 
+The link with the binoculars shows the preview of the destination note, following the same rules as Obsidian's internal links: in text being edited, hover while holding `Ctrl` (`Cmd` on Mac); in embeds, in Welcome, in search results and in reading view, just hover. The core plugin **Page preview** must be enabled.
+
 When you type `((` or `!((`, the native menu suggests notes. After `#`, it suggests only the profiles of the `native-search` boxes in that note, identified as **Profile**. In `!((`, after `##`, it suggests the elements, identified as **Filter** or **Shortcut**. Headings and content do not appear in this list. The suggestions keep a custom name already written after the cursor. After `|`, the list stays open using Obsidian's native rendering of **Display text**. It shows the name typed, lets you confirm it with Enter and offers aliases of the note when available. Tab confirms and selects the text for editing. The chosen note and profile are kept.
 
 Use the complete path when there are notes with the same name, such as `!((Folder/My note))`. Valid links and embeds are classified as **Internal links** in the filter. The profile after `#` is part of the destination and is not classified as a tag. Examples inside code blocks are not embedded.
@@ -255,7 +257,7 @@ Each excerpt is shown only once. Complete previews do not repeat their subsectio
 
 Links to notes not yet created use the theme's unresolved link style. Notes that exist but are empty, or contain only properties and comments, receive the same lighter look. When you create or fill in the note, the style is updated. This check is cached to avoid unnecessary reads.
 
-When there are several results, long previews have a limited height; a single result appears larger. Use the up and down arrows, next to the edit and expand controls, to move through the content. Previews of link, tag and attachment filters, and those of short sections, appear whole, without this scrolling. A section with the link, tag or attachment in its heading follows the height of the h1–h6 filters. The up arrow is dimmed at the start of the content, and the down arrow disappears when there is nothing more below.
+When there are several results, long previews have a limited height; a single result appears larger. Even when limited, the preview shows at least three lines of content, not counting subheadings, up to 75% of the window height. Use the up and down arrows, next to the edit and expand controls, to move through the content. Previews of link, tag and attachment filters, and those of short sections, appear whole, without this scrolling. A section with the link, tag or attachment in its heading follows the height of the h1–h6 filters. The up arrow is dimmed at the start of the content, and the down arrow disappears when there is nothing more below.
 
 Expanded embeds, such as `![[Note]]` and `![[Note#Heading]]`, keep the frame, identification, controls and access to the source provided by Obsidian. Hover hints are hidden throughout the search and its results. The controls of the box itself also have no hover hints.
 
