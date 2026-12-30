@@ -305,9 +305,9 @@ The indicators, the modified appearance and the modified interface are independe
 
 With `modified-interface: true`, as in the note created by Prisme, it arranges on desktop the two bars on the left and the right bar:
 
-- **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks and Search. Tabs from other plugins come after them.
+- **Top bar**, in the row of tabs of the left sidebar: Prisme, Daily note, Previous note, Next note, Bookmarks and Search, with Close to its right while the search is open. Tabs from other plugins come after them.
 - **Ribbon**, the vertical bar: Home, Favorite, Open global URL, Insert welcome, Insert transparent clock, Insert native search, copiers, positioning, lock and Create new note. The other Obsidian and plugin buttons come after them.
-- **Right bar**, in the row of tabs of the right sidebar: Search and Close, which clears the search and collapses the sidebar. The other tabs come after them.
+- **Right bar**, in the row of tabs of the right sidebar: only the other tabs. The search opens there, with no magnifying glass or X.
 - **Status bar**, at the bottom right: [Prisme](#prisme-in-the-status-bar), with a menu.
 
 The ribbon order is applied once, also for people who already used Prisme. After that, your own order applies: drag the buttons wherever you want. It is kept in Obsidian, on each device, outside the Prisme note and without a `data.json`.
@@ -322,7 +322,7 @@ With Prisme [unlocked](#lock), the top bar is yours to arrange: drag the buttons
 
 **Search** always opens the Obsidian search in the right sidebar, and the next click collapses that sidebar. The command, the hotkey and clicking a tag also open the search on the right. Bookmarks stay on the left. On phones, the same applies to the Search button in the navigation bar.
 
-**Search** and **Close**, in the right bar, never leave it or go to another window. Close clears the search text and collapses the sidebar; a second click on Search only collapses it and keeps the text. Right-clicking either one shows the **Close** option: on Close, it also clears the search; on Search, it only collapses the sidebar. Closing the search tab with the hotkey also only collapses the sidebar. With Prisme [unlocked](#lock), drag these two and the other tabs to change their order. With Prisme locked, the right bar does not change either, and clicks still work.
+**Close** is the X to the right of the magnifying glass, in the top bar. It only appears while the search is in view in the right sidebar and disappears when the search closes or when you open another tab. Close clears the search text and collapses the right sidebar; a second click on Search only collapses it and keeps the text. Closing the search tab with the hotkey also only collapses the sidebar. The magnifying glass and the X are a single block: dragging one moves the other. With Prisme [unlocked](#lock), drag the other tabs of the right bar to change their order. With Prisme locked, the right bar does not change either.
 
 **Obsidian Sync in the top right corner.** With Sync connected, its button, with the sync status, is to the left of the down arrow, and the button that opens the right sidebar is removed. The Sync icon also leaves the status bar, where Prisme is. Clicking it shows the Sync menu. It also appears in separate windows. To open the right sidebar, use Search or the Obsidian command that toggles that sidebar. Without Sync connected, the original button stays in place.
 
@@ -346,7 +346,7 @@ The last three options save the choice to the Prisme note. The lock, copiers, po
 
 With the left sidebar collapsed, Obsidian hides the top bar too. Hotkeys and commands still work.
 
-To go back to the previous bars, use **Turn off modified interface** in the Prisme menu of the status bar or set `modified-interface: false` in the Prisme element of the [Prisme note](#prisme-note). The bars return to how they were, the Obsidian search returns to the left sidebar if Prisme was the one that moved it, the right sidebar button comes back, Search and Close leave the right bar, the Prisme icon leaves the status bar, the Sync icon returns to it, and Prisme leaves only two buttons visible in the ribbon: Prisme and Lock. The arrangement of the new ribbon is kept for when you turn it on again.
+To go back to the previous bars, use **Turn off modified interface** in the Prisme menu of the status bar or set `modified-interface: false` in the Prisme element of the [Prisme note](#prisme-note). The bars return to how they were, the Obsidian search returns to the left sidebar if Prisme was the one that moved it, the right sidebar button comes back, the search tab has its magnifying glass again, the Prisme icon leaves the status bar, the Sync icon returns to it, and Prisme leaves only two buttons visible in the ribbon: Prisme and Lock. The arrangement of the new ribbon is kept for when you turn it on again.
 
 ### Ribbon buttons
 
